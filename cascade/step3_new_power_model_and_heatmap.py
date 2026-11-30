@@ -75,13 +75,21 @@ def compute_method_power_new_model(df_sub, p_cpu_idle_mw, p_mic_mw, p_gate_compu
     return (1.0 - p_silent) * exp_n + p_silent * exp_s
 
 
+def _resolve_res(filename):
+    c1 = os.path.join(current_dir, "results", filename)
+    c2 = os.path.join(parent_dir, "results", filename)
+    return c1 if os.path.exists(c1) else c2
+
+
 def main():
-    bench_path = os.path.join(parent_dir, "results", "step2_cpu_gate_benchmark.json")
+    os.makedirs(os.path.join(parent_dir, "results"), exist_ok=True)
+    os.makedirs(os.path.join(current_dir, "results"), exist_ok=True)
+    bench_path = _resolve_res("step2_cpu_gate_benchmark.json")
     with open(bench_path, "r", encoding="utf-8") as f:
         bench = json.load(f)
 
-    df_ast = pd.read_csv(os.path.join(parent_dir, "results", "master_predictions_ledger.csv"))
-    df_896 = pd.read_csv(os.path.join(parent_dir, "results", "master_predictions_ledger_896d_c3.csv"))
+    df_ast = pd.read_csv(_resolve_res("master_predictions_ledger.csv"))
+    df_896 = pd.read_csv(_resolve_res("master_predictions_ledger_896d_c3.csv"))
 
     # 从 Step 2 实测结果读取单线程 CPU 音频门计算功耗
     # P_gate_compute = P_cpu_active_delta * min(1.0, T_gate_ms / 1000.0)

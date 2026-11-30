@@ -20,7 +20,11 @@ DEPLOY_HW_MODEL = {
     "T_always_on_tri_ms": 40.0,
 }
 
-LEDGER_PATH = os.path.join("results", "master_predictions_ledger.csv")
+_CUR_DIR = os.path.dirname(os.path.abspath(__file__))
+_PAR_DIR = os.path.dirname(_CUR_DIR)
+_CAND_1 = os.path.join(_CUR_DIR, "results", "master_predictions_ledger.csv")
+_CAND_2 = os.path.join(_PAR_DIR, "results", "master_predictions_ledger.csv")
+LEDGER_PATH = _CAND_1 if os.path.exists(_CAND_1) else _CAND_2
 
 
 # ==============================================================================

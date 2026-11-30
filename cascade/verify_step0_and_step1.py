@@ -9,7 +9,9 @@ parent_dir = os.path.dirname(current_dir)
 if parent_dir not in sys.path:
     sys.path.insert(0, parent_dir)
 
-LEDGER_PATH = os.path.join(parent_dir, "results", "master_predictions_ledger.csv")
+_CAND1 = os.path.join(current_dir, "results", "master_predictions_ledger.csv")
+_CAND2 = os.path.join(parent_dir, "results", "master_predictions_ledger.csv")
+LEDGER_PATH = _CAND1 if os.path.exists(_CAND1) else _CAND2
 
 
 def session_bootstrap_ci(df_sub, metric_fn, n_boot=2000, seed=42):

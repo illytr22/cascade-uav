@@ -62,7 +62,7 @@ def adaptive_fast_path_threshold(e_floor, pfr, tr_floor_mean, tr_floor_std,
 def run_step5_rf_interference_experiment():
     t0 = time.time()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    base_dir = r"D:\Rigid_Fusion_Sensor_Jitter\Dataset"
+    base_dir = os.environ.get("TRIDENT_DATASET_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Dataset"))
 
     train_loader, val_loader = get_dataloaders(base_dir, batch_size=16, num_workers=0)
     def extract_samples(loader):

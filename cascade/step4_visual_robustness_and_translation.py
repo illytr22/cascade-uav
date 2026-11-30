@@ -411,7 +411,7 @@ def run_translation_robustness_test(all_samples, df_ann):
 
 
 if __name__ == "__main__":
-    base_dir = r"D:\Rigid_Fusion_Sensor_Jitter\Dataset"
+    base_dir = os.environ.get("TRIDENT_DATASET_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Dataset"))
     train_loader, val_loader = get_dataloaders(base_dir, batch_size=16, num_workers=0)
     def extract_samples(loader):
         ds = loader.dataset

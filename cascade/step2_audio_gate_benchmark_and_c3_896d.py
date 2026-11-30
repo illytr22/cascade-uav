@@ -87,8 +87,14 @@ def benchmark_cpu_gates(all_samples):
 
     cpu_device = torch.device("cpu")
     repo = "MIT/ast-finetuned-audioset-10-10-0.4593"
-    fe = AutoFeatureExtractor.from_pretrained(repo, local_files_only=True)
-    ast_model = AutoModel.from_pretrained(repo, local_files_only=True).to(cpu_device).eval()
+    try:
+        fe = AutoFeatureExtractor.from_pretrained(repo, local_files_only=True)
+        ast_model = AutoModel.from_pretrained(repo, local_files_only=True).to(cpu_device).eval()
+    except Exception:
+        os.environ.pop("HF_HUB_OFFLINE", None)
+        os.environ.pop("TRANSFORMERS_OFFLINE", None)
+        fe = AutoFeatureExtractor.from_pretrained(repo)
+        ast_model = AutoModel.from_pretrained(repo).to(cpu_device).eval()
     ast_params = sum(p.numel() for p in ast_model.parameters())
 
     test_waves_10s = []
@@ -199,7 +205,10 @@ def benchmark_cpu_gates(all_samples):
         "p_cpu_active_edge_mw": p_cpu_active_edge_mw,
     }
     os.makedirs(os.path.join(parent_dir, "results"), exist_ok=True)
+    os.makedirs(os.path.join(current_dir, "results"), exist_ok=True)
     with open(os.path.join(parent_dir, "results", "step2_cpu_gate_benchmark.json"), "w", encoding="utf-8") as f:
+        json.dump(bench_summary, f, indent=2, ensure_ascii=False)
+    with open(os.path.join(current_dir, "results", "step2_cpu_gate_benchmark.json"), "w", encoding="utf-8") as f:
         json.dump(bench_summary, f, indent=2, ensure_ascii=False)
     return bench_summary
 
@@ -222,7 +231,9 @@ def run_c3_with_896d_gate(all_samples, bench_summary):
     y_all = np.array([int(s["label"]) for s in all_samples], dtype=int)
     groups_all = np.array([str(s["group"]) for s in all_samples])
 
-    df_ast = pd.read_csv(os.path.join(parent_dir, "results", "master_predictions_ledger.csv"))
+    _c1 = os.path.join(current_dir, "results", "master_predictions_ledger.csv")
+    _c2 = os.path.join(parent_dir, "results", "master_predictions_ledger.csv")
+    df_ast = pd.read_csv(_c1 if os.path.exists(_c1) else _c2)
     backend_cols = [
         "seed", "fold", "sample_idx", "session", "label", "audio_rms_dbfs",
         "p_rf_norm", "p_vis_roi", "p_ac", "p_ar_norm",
@@ -371,7 +382,7 @@ def run_c3_with_896d_gate(all_samples, bench_summary):
 
 
 if __name__ == "__main__":
-    base_dir = r"D:\Rigid_Fusion_Sensor_Jitter\Dataset"
+    base_dir = os.environ.get("TRIDENT_DATASET_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Dataset"))
     train_loader, val_loader = get_dataloaders(base_dir, batch_size=16, num_workers=0)
     def extract_samples(loader):
         ds = loader.dataset
