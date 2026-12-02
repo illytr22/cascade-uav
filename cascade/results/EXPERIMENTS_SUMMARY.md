@@ -1,7 +1,7 @@
 # Cascade-UAV 论文全量实验数据汇总（DGX Spark 单一账本 SHA-256 校验终版）
 
-> **唯一权威账本**：[spark_master_ledger.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_master_ledger.csv)（6,648 行 = 3 Seeds × 5 Folds × 277 Samples × 8 Methods）  
-> **全局一致性哈希（SHA-256）**：`f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3`（已写入 [spark_master_ledger.sha256](file:///home/student/dl_project/cascade-uav/cascade/results/spark_master_ledger.sha256)，全部 8 张账本派生 CSV 均通过强制哈希 `assert` 校验）  
+> **唯一权威账本**：[spark_master_ledger.csv](./spark_master_ledger.csv)（6,648 行 = 3 Seeds × 5 Folds × 277 Samples × 8 Methods）  
+> **全局一致性哈希（SHA-256）**：`f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3`（已写入 [spark_master_ledger.sha256](./spark_master_ledger.sha256)，全部 8 张账本派生 CSV 均通过强制哈希 `assert` 校验）  
 > **统一实验平台**：NVIDIA DGX Spark（`aarch64` ARM64 单核 CPU 计时 + NVIDIA GB10 GPU 训练，PyTorch 2.14.1 + CUDA 13.0）  
 > **C3 新功耗模型**：$P_{\text{idle}}=500\text{ mW}$, $P_{\text{mic}}=50\text{ mW}$, $P_{\text{rf}}=1536\text{ mW}$, $P_{\text{cam}}=3536\text{ mW}$, $p_{\text{silent}}=20\%$, $\text{prior}=5\%$；**`AO-Tri` 基准 $= 5622.0\text{ mW}$ / `96.56%` EffRec@1%**
 
@@ -9,7 +9,7 @@
 
 ## 一、同平台单核 CPU 延迟与算力功耗基准（DGX Spark ARM64，`num_threads=1`）
 
-> 数据：[spark_cpu_gate_benchmark.json](file:///home/student/dl_project/cascade-uav/cascade/results/spark_cpu_gate_benchmark.json)
+> 数据：[spark_cpu_gate_benchmark.json](./spark_cpu_gate_benchmark.json)
 
 | 音频门控模型 | 参数量 | 1s 窗口 Mean (P50 / P95) | 10s 窗口 Mean | 1s 周期算力功耗 ($2.4\text{ W} \times T$) | 同平台相对 AST 加速比 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -24,7 +24,7 @@
 
 ## 二、表 IV：AST 门控下 8 种方法全量对比（Spark 单一账本，预算 ≤ 10%）
 
-> 数据：[spark_table4_8methods_ast.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_table4_8methods_ast.csv)
+> 数据：[spark_table4_8methods_ast.csv](./spark_table4_8methods_ast.csv)
 
 | 方法 | OOF AUROC | Norm Rec | Sil Rec | **Eff Rec @1%** | **Δ(T4 − M) [31-Sess 95% CI]** | 仅传感器功耗 | 含 AST+Idle 整机功耗 (节能率) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -43,7 +43,7 @@
 
 ### 1. 可部署门控对比（表 1A：预注册预算 Gate FPR ≤ 35%，3 Seeds × 5 Folds）
 
-> 数据：[unified_table1a_gates.csv](file:///home/student/dl_project/cascade-uav/cascade/results/unified_table1a_gates.csv)
+> 数据：[unified_table1a_gates.csv](./unified_table1a_gates.csv)
 
 | 门控方案 | Gate AUROC | Gate TPR / FPR | **Eff Rec @1%** | **Δ(T4 − AO-Tri) [31-Sess 95% CI]** | 整机功耗 (节能率) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -58,9 +58,9 @@
 
 ### 2 & 3. 定时轮询基线 & 5%–50% 功耗–召回率帕累托前沿（表 2A & 2B）
 
-> 数据：[unified_table2a_pareto.csv](file:///home/student/dl_project/cascade-uav/cascade/results/unified_table2a_pareto.csv) | [spark_duty_cycling_baseline.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_duty_cycling_baseline.csv)
+> 数据：[unified_table2a_pareto.csv](./unified_table2a_pareto.csv) | [spark_duty_cycling_baseline.csv](./spark_duty_cycling_baseline.csv)
 
-![Spark Unified Power-Recall Pareto Frontier](/home/student/.gemini/antigravity/brain/818b0d6c-8237-453b-acc9-0ce4a405b3e7/p1_power_recall_pareto_curve.png)
+![Spark Unified Power-Recall Pareto Frontier](./p1_power_recall_pareto_curve.png)
 
 #### 表 2A：统一内层 OOF 门控预算 5%–50% 扫描（与表 1A 在 35% 处 100.00% 逐位一致）
 
@@ -78,7 +78,7 @@
 
 #### 表 2B：窗口级周期调度（Periodic Duty Cycling：每 $T$ 秒开 1 秒，随机到达相位，含 $L=10\text{ s}$ 与同窗口 $L=1\text{ s}$ 公平对照）
 
-> 数据：[spark_periodic_duty_cycling_window.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_periodic_duty_cycling_window.csv)（均基于唯一 Spark 账本 `SHA-256: f3eca4d7...`）
+> 数据：[spark_periodic_duty_cycling_window.csv](./spark_periodic_duty_cycling_window.csv)（均基于唯一 Spark 账本 `SHA-256: f3eca4d7...`）
 
 | 调度方式 / 周期 $T$ | 占空比 | 整机功耗 (节能率) | 期望首检等待 | 唤醒前飞行距离 (15 m/s) | **$L=1\text{ s}$ 窗召回** | $L=2\text{ s}$ | $L=3\text{ s}$ | $L=5\text{ s}$ | **$L=10\text{ s}$** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -101,9 +101,9 @@
 
 ### 4. ESC-50 声学环境噪声压力测试 & Noise-Aware 蒸馏（表 4A，Spark 账本）
 
-> 数据：[p1_noise_aware_kd_gbdt.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p1_noise_aware_kd_gbdt.csv)（严格隔离 ESC-50：Train Folds 1–3 / Test Folds 4–5，3 Seeds 均值 ± 标准差）
+> 数据：[p1_noise_aware_kd_gbdt.csv](./p1_noise_aware_kd_gbdt.csv)（严格隔离 ESC-50：Train Folds 1–3 / Test Folds 4–5，3 Seeds 均值 ± 标准差）
 
-![Spark Noise-Aware KD-GBDT Comparison](/home/student/.gemini/antigravity/brain/818b0d6c-8237-453b-acc9-0ce4a405b3e7/p1_noise_aware_kd_gbdt_comparison.png)
+![Spark Noise-Aware KD-GBDT Comparison](./p1_noise_aware_kd_gbdt_comparison.png)
 
 | 噪声类型 | SNR | Clean `KD-896D-GBDT`<br>Gate AUROC | Clean `KD-896D-GBDT`<br>EffRec / Power (Sav%) | Noise-Aware `KD-896D-GBDT`<br>Gate AUROC | Noise-Aware `KD-896D-GBDT`<br>EffRec / Power (Sav%) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -118,7 +118,7 @@
 
 ## 四、跨随机 Session 划分稳健性（4 组划分 × 3 Seeds × 5 Folds = 60 个端到端模型）
 
-> 数据：[p1_shuffled_splits_robustness_3seeds.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p1_shuffled_splits_robustness_3seeds.csv)
+> 数据：[p1_shuffled_splits_robustness_3seeds.csv](./p1_shuffled_splits_robustness_3seeds.csv)
 
 | 5-Fold 划分（每组 3 Seeds） | `AO-Tri` EffRec | `T4 + KD-GBDT` EffRec (Sav%) | `Δ(T4_KD − AO-Tri)` [95% CI] | **`Δ(T4_KD − T4_LogReg)` [95% CI]** | `Δ(T4_KD − T1_KD)` [95% CI] |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -134,14 +134,14 @@
 
 ## 五、第二优先补全证据（全部在 DGX Spark 统一生成）
 
-1. **表 5A（RF 干扰 3 Seeds，Spark 重训）**：[p2_table7_rf_interference_3seeds.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p2_table7_rf_interference_3seeds.csv) — 宽带 Wi-Fi Fixed FPR `25.4 ± 0.0%` → Adaptive **`2.8 ± 2.1%`**；2.4GHz 突发 `25.1 ± 0.5%` → **`6.2 ± 2.1%`**。
-2. **表 5B（视觉离轴平移 3 Seeds，Spark 重训，原 Step 4 协议）**：[p2_table7_visual_translation_3seeds_fixed.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p2_table7_visual_translation_3seeds_fixed.csv) — 40% 平移下 `KD-896D-GBDT`: Unimodal Cam `88.2 → 79.7%`（20% 时跌 `−25.2 pp`），`T1` `92.5 → 85.3%` (`−7.2 pp`)，`T4 Silent` `89.2 → 81.5%` (`−7.7 pp`)，而 **`T4 Eff` 仅跌 `−2.8 pp` (`94.3 → 91.5%`)**。
+1. **表 5A（RF 干扰 3 Seeds，Spark 重训）**：[p2_table7_rf_interference_3seeds.csv](./p2_table7_rf_interference_3seeds.csv) — 宽带 Wi-Fi Fixed FPR `25.4 ± 0.0%` → Adaptive **`2.8 ± 2.1%`**；2.4GHz 突发 `25.1 ± 0.5%` → **`6.2 ± 2.1%`**。
+2. **表 5B（视觉离轴平移 3 Seeds，Spark 重训，原 Step 4 协议）**：[p2_table7_visual_translation_3seeds_fixed.csv](./p2_table7_visual_translation_3seeds_fixed.csv) — 40% 平移下 `KD-896D-GBDT`: Unimodal Cam `88.2 → 79.7%`（20% 时跌 `−25.2 pp`），`T1` `92.5 → 85.3%` (`−7.2 pp`)，`T4 Silent` `89.2 → 81.5%` (`−7.7 pp`)，而 **`T4 Eff` 仅跌 `−2.8 pp` (`94.3 → 91.5%`)**。
 3. **三项敏感性分析（`T4 + KD-896D-GBDT`，Spark 账本 SHA-256 一致）**：
-   - $\tau_{\text{fast}} \in [0.70, 0.95]$（[unified_sens_fast_threshold.csv](file:///home/student/dl_project/cascade-uav/cascade/results/unified_sens_fast_threshold.csv)）：EffRec **94.76%–95.05%**，节能 **61.1%–62.6%**；
-   - $p_{\text{silent}} \in [0\%, 50\%]$（[unified_sens_silent_ratio.csv](file:///home/student/dl_project/cascade-uav/cascade/results/unified_sens_silent_ratio.csv)）：EffRec **96.65% → 92.66%**，节能 **62.5% → 60.7%**；
-   - $\pi \in [1\%, 20\%]$（[unified_sens_uav_prior.csv](file:///home/student/dl_project/cascade-uav/cascade/results/unified_sens_uav_prior.csv)）：节能 **62.4% → 59.2%**。
-4. **唤醒延迟与 15 m/s 飞行距离**：[p2_wakeup_latency_analysis.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p2_wakeup_latency_analysis.csv) — T4 Fast-Path 唤醒+推理 42 ms（冷启动 SDR 372 ms，端到端 15.6–20.6 m），极端冷启动+3s 持续性（4.6 s → 68.9 m）在 100–150 m 探测半径下仍有 31.1–81.1 m 裕度。
-5. **严格部署态标定表（Actual FPR + FA/hr + Strict Recall + 31-Session 配对 95% CI）**（[spark_strict_deployment_table_with_ci.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_strict_deployment_table_with_ci.csv) | [spark_direct_sys_fahr_window_persistence.csv](file:///home/student/dl_project/cascade-uav/cascade/results/spark_direct_sys_fahr_window_persistence.csv)）：
+   - $\tau_{\text{fast}} \in [0.70, 0.95]$（[unified_sens_fast_threshold.csv](./unified_sens_fast_threshold.csv)）：EffRec **94.76%–95.05%**，节能 **61.1%–62.6%**；
+   - $p_{\text{silent}} \in [0\%, 50\%]$（[unified_sens_silent_ratio.csv](./unified_sens_silent_ratio.csv)）：EffRec **96.65% → 92.66%**，节能 **62.5% → 60.7%**；
+   - $\pi \in [1\%, 20\%]$（[unified_sens_uav_prior.csv](./unified_sens_uav_prior.csv)）：节能 **62.4% → 59.2%**。
+4. **唤醒延迟与 15 m/s 飞行距离**：[p2_wakeup_latency_analysis.csv](./p2_wakeup_latency_analysis.csv) — T4 Fast-Path 唤醒+推理 42 ms（冷启动 SDR 372 ms，端到端 15.6–20.6 m），极端冷启动+3s 持续性（4.6 s → 68.9 m）在 100–150 m 探测半径下仍有 31.1–81.1 m 裕度。
+5. **严格部署态标定表（Actual FPR + FA/hr + Strict Recall + 31-Session 配对 95% CI）**（[spark_strict_deployment_table_with_ci.csv](./spark_strict_deployment_table_with_ci.csv) | [spark_direct_sys_fahr_window_persistence.csv](./spark_direct_sys_fahr_window_persistence.csv)）：
    - *表注 1（背景时长）*：118 distinct 10-s background clips (19.7 min across 15 background sessions), evaluated over 3 training seeds (354 clip-seed evaluations; $\text{FA/hr} = \text{Actual FPR} \times 360\text{ clips/hr}$)。
    - *表注 2（门控与阈值口径）*：上半表 `T1–T4` 采用 **AST 门控（预算 FPR ≤ 10%）** 与训练集内标定 `tau_sys`；下半表为**可部署门控（预算 FPR ≤ 35%）**，系统阈值 `tau_sys` 采用严格无泄漏的外层其余 4 折 OOF 负样本 99% 分位数标定。
    - *表注 3（T3 与 T4 一致原因）*：T3 and T4 coincide under strict calibration because 406/459 (88.5%) gate-passed drones take T4's RF fast-path (0 background samples; 321 samples have distinct `sys_score_norm`) and every fast-path drone is also confirmed by the camera in T3, while T4 avoids camera wake-up and lowers sensor power.
@@ -168,7 +168,7 @@
 
 ## 六、`T4'` 架构简化消融（RF 快速通道 `p_rf ≥ 0.85` + 音频相机头 `p_ac` 复核，无 $\gamma$ 超参）
 
-> 数据：[p1_t4prime_shuffled_validation.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p1_t4prime_shuffled_validation.csv) | [p2_table7_visual_translation_t4prime_3seeds.csv](file:///home/student/dl_project/cascade-uav/cascade/results/p2_table7_visual_translation_t4prime_3seeds.csv)
+> 数据：[p1_t4prime_shuffled_validation.csv](./p1_t4prime_shuffled_validation.csv) | [p2_table7_visual_translation_t4prime_3seeds.csv](./p2_table7_visual_translation_t4prime_3seeds.csv)
 
 1. **Default（Spark Ledger）+ Shuffled A/B/C 独立验证（`KD-896D-GBDT`，预算 ≤ 35%，3 Seeds × 5 Folds）**：
 

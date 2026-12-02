@@ -1,9 +1,0 @@
-gate_setting,scenario,fixed_rec_pct,fixed_fpr_pct,fixed_fastpath_fpr_pct,adapt_rec_pct,adapt_fpr_pct,adapt_fastpath_fpr_pct
-Legacy_TPR95_Gate,Clean_Normal,94.34,10.17,2.54,93.08,10.17,0.85
-Legacy_TPR95_Gate,Legacy_Broadband_WiFi,94.97,35.59,35.59,91.19,11.86,0.0
-Legacy_TPR95_Gate,BandLimited_24GHz_Burst,94.97,35.59,35.59,91.19,12.71,0.85
-Legacy_TPR95_Gate,InBand_FHSS_Interference,94.34,34.75,33.9,93.71,33.05,27.97
-C3_896D_FPR35_Gate,Clean_Normal,93.08,8.47,0.85,91.82,7.63,0.0
-C3_896D_FPR35_Gate,Legacy_Broadband_WiFi,93.71,24.58,24.58,89.94,10.17,0.0
-C3_896D_FPR35_Gate,BandLimited_24GHz_Burst,93.71,24.58,24.58,89.94,11.02,0.85
-C3_896D_FPR35_Gate,InBand_FHSS_Interference,93.08,23.73,22.88,92.45,22.03,16.95
