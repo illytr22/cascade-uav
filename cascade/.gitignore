@@ -3,3 +3,5 @@ __pycache__/
 *$py.class
 *.pt
 *.pth
+esc50_noise/
+results/cache_audio_features_p1.npz

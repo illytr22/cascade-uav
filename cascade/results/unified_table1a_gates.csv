@@ -1,0 +1,7 @@
+gate,method,budget_fpr,gate_auroc,gate_tpr_pct,gate_fpr_pct,norm_rec_pct,sil_rec_pct,eff_rec_pct,power_mw,saving_pct,p_gate_compute_mw,delta_vs_ao_pp,ci_lo_pp,ci_hi_pp,ci_crosses_0,ledger_sha256
+896D-LogReg,T4,0.35,0.957,94.25,25.65,94.13,83.23,91.95,1851.6,67.1,2.08,-4.61,-9.1,0.11,True,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3
+896D-GBDT,T4,0.35,0.964,95.54,26.91,95.6,87.84,94.05,1944.1,65.4,2.42,-2.52,-5.34,0.24,True,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3
+KD-896D-GBDT,T4,0.35,0.9738,96.82,31.32,96.65,88.68,95.05,2150.5,61.7,2.38,-1.51,-4.46,1.79,True,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3
+KD-896D-MLP,T4,0.35,0.9353,92.11,31.12,92.24,82.6,90.31,2113.4,62.4,1.82,-6.25,-11.42,-1.28,False,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3
+KD-TinyCNN,T4,0.35,0.928,93.32,37.84,93.29,81.76,90.99,2417.7,57.0,6.65,-5.58,-10.41,-0.43,False,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3
+AST,T4,0.35,0.9805,96.92,13.56,96.23,87.21,94.42,5836.0,-3.8,4508.27,-2.14,-5.91,1.32,True,f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3

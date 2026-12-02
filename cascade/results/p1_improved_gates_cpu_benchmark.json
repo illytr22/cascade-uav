@@ -1,0 +1,27 @@
+{
+  "896D-LogReg": {
+    "params": 897,
+    "lat_ms": 0.79,
+    "p_gate_mw": 1.9
+  },
+  "896D-MLP": {
+    "params": 58625,
+    "lat_ms": 0.75,
+    "p_gate_mw": 1.8
+  },
+  "896D-GBDT": {
+    "params": 1500,
+    "lat_ms": 3.56,
+    "p_gate_mw": 8.53
+  },
+  "TinyCNN-1s": {
+    "params": 24353,
+    "lat_ms": 0.8,
+    "p_gate_mw": 1.91
+  },
+  "TinyCNN-10s": {
+    "params": 24353,
+    "lat_ms": 3.05,
+    "p_gate_mw": 7.31
+  }
+}

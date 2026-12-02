@@ -1,0 +1,73 @@
+{
+  "platform": "DGX Spark ARM64 (1-thread CPU, PyTorch 2.14)",
+  "p_cpu_active_mw": 2400.0,
+  "AST": {
+    "params": 86187264,
+    "lat_mean_ms": 1878.45,
+    "lat_p50_ms": 1878.55,
+    "lat_p95_ms": 1879.86,
+    "p_gate_1s_mw": 4508.27
+  },
+  "896D-LogReg_1s": {
+    "params": 897,
+    "lat_mean_ms": 0.87,
+    "lat_p50_ms": 0.78,
+    "lat_p95_ms": 1.28,
+    "p_gate_1s_mw": 2.08
+  },
+  "896D-LogReg_10s": {
+    "params": 897,
+    "lat_mean_ms": 4.16,
+    "lat_p50_ms": 4.09,
+    "lat_p95_ms": 4.51,
+    "p_gate_1s_mw": 9.98
+  },
+  "896D-GBDT_1s": {
+    "params": 1500,
+    "lat_mean_ms": 1.01,
+    "lat_p50_ms": 0.99,
+    "lat_p95_ms": 1.12,
+    "p_gate_1s_mw": 2.42
+  },
+  "896D-GBDT_10s": {
+    "params": 1500,
+    "lat_mean_ms": 4.3,
+    "lat_p50_ms": 4.31,
+    "lat_p95_ms": 4.33,
+    "p_gate_1s_mw": 10.33
+  },
+  "KD-896D-GBDT_1s": {
+    "params": 1500,
+    "lat_mean_ms": 0.99,
+    "lat_p50_ms": 0.97,
+    "lat_p95_ms": 1.05,
+    "p_gate_1s_mw": 2.38
+  },
+  "KD-896D-GBDT_10s": {
+    "params": 1500,
+    "lat_mean_ms": 4.29,
+    "lat_p50_ms": 4.29,
+    "lat_p95_ms": 4.32,
+    "p_gate_1s_mw": 10.3
+  },
+  "KD-896D-MLP_1s": {
+    "params": 58625,
+    "lat_mean_ms": 0.76,
+    "lat_p50_ms": 0.68,
+    "lat_p95_ms": 1.07,
+    "p_gate_1s_mw": 1.82
+  },
+  "KD-TinyCNN_10s": {
+    "params": 24353,
+    "lat_mean_ms": 2.77,
+    "lat_p50_ms": 2.63,
+    "lat_p95_ms": 3.39,
+    "p_gate_1s_mw": 6.65
+  },
+  "speedup_vs_ast": {
+    "896D-LogReg_1s": 2164.6,
+    "KD-896D-GBDT_1s": 1895.1,
+    "KD-896D-GBDT_10s": 437.8,
+    "KD-TinyCNN_10s": 677.5
+  }
+}

@@ -1,0 +1,6 @@
+ledger_sha256,method,neg_clips,bg_hours,fp_strict,fpr_strict_pct,sys_fahr_strict_10s,eff_rec_strict_pct,fp_oracle,fpr_oracle_pct,sys_fahr_oracle_10s,eff_rec_oracle_pct
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AO-Tri (AST),354,0.9833,42,11.86,42.71,99.29,13,3.67,13.22,96.56
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,TRIDENT-Late (AST),354,0.9833,12,3.39,12.2,97.02,15,4.24,15.25,97.95
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,TRIDENT-GMU (AST),354,0.9833,39,11.02,39.66,98.78,15,4.24,15.25,97.9
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,T1 (AST),354,0.9833,9,2.54,9.15,96.02,10,2.82,10.17,93.29
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,T4 (AST),354,0.9833,7,1.98,7.12,96.02,7,1.98,7.12,95.35

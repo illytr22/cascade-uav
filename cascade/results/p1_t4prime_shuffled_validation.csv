@@ -1,0 +1,4 @@
+split,AO_Tri_oracle,T4p_oracle,T4_oracle,T1_oracle,delta_T4p_T4_oracle,delta_T4p_T4_oracle_lo,delta_T4p_T4_oracle_hi,T4p_strict,T4p_strict_fpr,T4_strict,T4_strict_fpr,T1_strict,delta_T4p_T4_strict,delta_T4p_T4_strict_lo,delta_T4p_T4_strict_hi,delta_T4p_T1_strict,delta_T4p_T1_strict_lo,delta_T4p_T1_strict_hi
+Shuffled A (seed=101),98.57,95.14,94.47,95.81,0.67,-0.44,2.26,93.67,4.52,94.59,2.54,88.68,-0.92,-1.87,0.05,4.99,1.11,9.79
+Shuffled B (seed=202),98.28,94.26,94.72,92.24,-0.46,-1.14,0.09,89.35,2.26,91.57,2.26,87.84,-2.22,-3.73,-0.83,1.51,-3.09,5.85
+Shuffled C (seed=303),96.73,91.87,91.53,90.36,0.34,-0.15,1.18,82.98,3.95,84.7,4.52,80.5,-1.72,-3.83,0.0,2.47,-4.37,10.89
