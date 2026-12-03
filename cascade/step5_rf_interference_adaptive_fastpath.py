@@ -22,7 +22,10 @@ warnings.filterwarnings("ignore")
 
 from cascade.cascade_dataset import get_dataloaders, CascadeDroneDataset
 from cascade.step0_export_master_ledger import mask_outer_background, UnifiedBenchmarkModel
-from cascade.step2_audio_gate_benchmark_and_c3_896d import extract_all_896d_features
+try:
+    from cascade.p1_improve_deployable_gate import extract_or_load_features as _extract_or_load_features
+except ImportError:
+    _extract_or_load_features = None
 
 
 def compute_rf_ambient_stats(rf_tensor):

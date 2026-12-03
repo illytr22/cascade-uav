@@ -55,6 +55,12 @@ def verify_all_hashes():
         "spark_direct_sys_fahr_10s.csv",
         "spark_direct_sys_fahr_window_persistence.csv",
         "spark_strict_deployment_table_with_ci.csv",
+        "datasheet_table4_8methods_ast.csv",
+        "datasheet_table1a_gates.csv",
+        "datasheet_table2a_pareto.csv",
+        "datasheet_table2b_periodic_duty_cycling.csv",
+        "datasheet_table4a_noise_aware.csv",
+        "datasheet_sensitivities.csv",
     ]
     print(f"🔒 Canonical Ledger SHA-256 Verified: {expected}")
     for fn in ledger_csvs:
