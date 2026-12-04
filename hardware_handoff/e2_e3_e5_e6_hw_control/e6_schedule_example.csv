@@ -1,0 +1,6 @@
+timestamp_s,event_type,hold_s
+0.0,SLEEP,0.0
+1.0,RF_ONLY,0.2
+2.5,RF_THEN_CAM,0.2
+4.5,CAM_ONLY,0.2
+6.0,SLEEP,0.0

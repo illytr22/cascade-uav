@@ -1,0 +1,96 @@
+{
+  "seed": 42,
+  "fold": 1,
+  "param_counts": {
+    "rf_fastpath": 50785,
+    "cam_ac_fusion": 109473,
+    "tri_fusion": 164289
+  },
+  "torchscript_max_abs_diff": {
+    "rf": 0.0,
+    "ac": 0.0,
+    "tri": 0.0
+  },
+  "samples": [
+    {
+      "idx": 0,
+      "clip_id": "1",
+      "label": 1,
+      "p_rf": 0.999999,
+      "p_ac": 0.190601,
+      "p_tri": 0.998272
+    },
+    {
+      "idx": 1,
+      "clip_id": "10",
+      "label": 1,
+      "p_rf": 0.994962,
+      "p_ac": 0.011862,
+      "p_tri": 0.168915
+    },
+    {
+      "idx": 2,
+      "clip_id": "11",
+      "label": 1,
+      "p_rf": 0.999997,
+      "p_ac": 0.996457,
+      "p_tri": 0.999979
+    },
+    {
+      "idx": 3,
+      "clip_id": "13",
+      "label": 1,
+      "p_rf": 1.0,
+      "p_ac": 0.00428,
+      "p_tri": 0.997514
+    },
+    {
+      "idx": 4,
+      "clip_id": "14",
+      "label": 1,
+      "p_rf": 1.0,
+      "p_ac": 0.204764,
+      "p_tri": 0.999771
+    },
+    {
+      "idx": 5,
+      "clip_id": "1",
+      "label": 0,
+      "p_rf": 0.221077,
+      "p_ac": 0.0,
+      "p_tri": 0.0
+    },
+    {
+      "idx": 6,
+      "clip_id": "2",
+      "label": 0,
+      "p_rf": 0.210357,
+      "p_ac": 0.0,
+      "p_tri": 0.0
+    },
+    {
+      "idx": 7,
+      "clip_id": "3",
+      "label": 0,
+      "p_rf": 0.189856,
+      "p_ac": 0.0,
+      "p_tri": 0.0
+    },
+    {
+      "idx": 8,
+      "clip_id": "4",
+      "label": 0,
+      "p_rf": 0.380786,
+      "p_ac": 0.0,
+      "p_tri": 0.0
+    },
+    {
+      "idx": 9,
+      "clip_id": "6",
+      "label": 0,
+      "p_rf": 0.357277,
+      "p_ac": 0.0,
+      "p_tri": 0.0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "model": "KD-896D-GBDT (HistGradientBoostingRegressor)",
+  "seed": 42,
+  "fold": 1,
+  "ledger_sha256": "f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3",
+  "budget_fpr": 0.35,
+  "theta_a_budget35": 0.21923897026209188,
+  "all_budget_thresholds": {
+    "budget_5": 0.6185421697719381,
+    "budget_10": 0.501274329657524,
+    "budget_20": 0.3303378110020346,
+    "budget_25": 0.3064363982373906,
+    "budget_35": 0.21923897026209188
+  },
+  "n_trees": 100,
+  "total_nodes": 1008,
+  "window_sec": 1.0,
+  "sample_rate": 16000,
+  "n_test_vectors": 100,
+  "test_vectors_drone_wake_rate_pct": 100.0,
+  "test_vectors_bg_wake_rate_pct": 82.0,
+  "c99_verification": "C99 Verification on 100 test vectors: max_abs_diff=3.576e-07, decision_match=100/100"
+}
