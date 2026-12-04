@@ -195,23 +195,23 @@
 
 ### Hardware Component Specifications (Official Datasheets & Published Measurements)
 
-| Component / Term | **Profile A: TRIDENT Original** | **Profile B: Low-Power Edge** | Conditions & Source |
+| Component / Term | **Profile A: TRIDENT Original** | **Profile B: Low-Power 2.4 GHz Edge** | Conditions & Source |
 | :--- | :---: | :---: | :--- |
 | **Microphone** | **350 mW** (peak 500 mW) | **0.9 mW** (LP 0.4 mW) | A: Samson Meteor (5 V, 70/100 mA); B: TDK ICS-43434 (1.8 V, 490/230 µA) |
-| **RF Receiver** | **2,508 mW** (1-ch, 56 Msps) | **1,300 mW** (~1.3 W) | A: Ettus USRP B210 (Ettus KB, 6 V); B: RTL-SDR Blog V4 (250–270 mA @ 5 V USB) |
+| **RF Receiver (2.4 GHz)** | **2,508 mW** (1-ch, 56 Msps) | **1,500 mW** (typ. RX) | A: Ettus USRP B210 (Ettus KB, 6 V); B: Analog Devices ADALM-PLUTO (AD9363, 325 MHz–3.8 GHz, USB 5 V; HackRF One 2.5 W also in CSV) |
 | **Camera** | **6,000 mW** (max 6 W) | **125 mW** (bare sensor) | A: Marshall CV505 (12 V max); B: OmniVision OV2640 (UXGA 15 fps, excl. ISP/USB bridge) |
-| **Sensor-Only `AO-Tri`** | **8,858.0 mW (8.86 W)** | **1,425.9 mW (1.43 W)** | $P_{\text{mic}} + P_{\text{rf}} + P_{\text{cam}}$ |
-| **With Pi 5 Host Idle `AO-Tri`** | **10,730.0 mW (10.73 W)** | **3,297.9 mW (3.30 W)** | Adds Raspberry Pi 5 idle 1,800 mW (Geerling) + 36 mW/modality backend CNN inference delta |
+| **Sensor-Only `AO-Tri`** | **8,858.0 mW (8.86 W)** | **1,625.9 mW (1.63 W)** | $P_{\text{mic}} + P_{\text{rf}} + P_{\text{cam}}$ |
+| **With Pi 5 Host Idle `AO-Tri`** | **10,730.0 mW (10.73 W)** | **3,497.9 mW (3.50 W)** | Adds Raspberry Pi 5 idle 1,800 mW (Geerling) + 36 mW/modality backend CNN inference delta |
 
 ### Core Table Recalculation Summary (Budget ≤ 35%, $p_{\text{silent}}=20\%$, $\pi=5\%$)
 
-| Gate + Topology | EffRec@1% | RF / Cam Active Rate | **TRIDENT Original**<br>Sensor-Only (Saving) | **TRIDENT Original**<br>With Pi 5 Host (Saving) | **Low-Power Edge**<br>Sensor-Only (Saving) | **Low-Power Edge**<br>With Pi 5 Host (Saving) |
+| Gate + Topology | EffRec@1% | RF / Cam Active Rate | **TRIDENT Original**<br>Sensor-Only (Saving) | **TRIDENT Original**<br>With Pi 5 Host (Saving) | **Low-Power 2.4 GHz Edge**<br>Sensor-Only (Saving) | **Low-Power 2.4 GHz Edge**<br>With Pi 5 Host (Saving) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `AO-Tri` (Always-On) | 96.56% | 100% / 100% | 8,858.0 mW (0.0%) | 10,730.0 mW (0.0%) | 1,425.9 mW (0.0%) | 3,297.9 mW (0.0%) |
-| **`T4 + KD-896D-GBDT`** | **95.05%** | 34.6% / 30.2% | **3,027.7 mW (65.8%)** | **4,853.4 mW (54.8%)** | **488.8 mW (65.7%)** | **2,314.5 mW (29.8%)** |
-| `T4 + 896D-GBDT` | 94.05% | 30.5% / 26.1% | 2,681.4 mW (69.7%) | 4,504.2 mW (58.0%) | 430.6 mW (69.8%) | 2,253.4 mW (31.7%) |
-| `T4 + 896D-LogReg` | 91.95% | 28.9% / 24.2% | 2,526.7 mW (71.5%) | 4,347.9 mW (59.5%) | 406.5 mW (71.5%) | 2,227.7 mW (32.5%) |
-| `T4 + AST` (ViT-Base) | 94.42% | 17.7% / 14.3% | 1,652.2 mW (81.3%) | **7,972.0 mW (25.7%)** | 249.2 mW (82.5%) | **6,569.0 mW (−99.2%)** |
-| **`T1 + KD-896D-GBDT`** | 93.92% | 0.0% / 34.6% | **2,427.9 mW (72.6%)** | **4,242.7 mW (60.5%)** | **44.2 mW (96.9%)** | **1,859.0 mW (43.6%)** |
-| Periodic $T=3\text{ s}$ ($L=1\text{ s}$: 32.3%) | 32.29% ($L=1\text{ s}$) | 33.3% / 33.3% | 3,186.0 mW (64.0%) | 5,010.0 mW (53.3%) | 475.9 mW (66.6%) | 2,299.9 mW (30.3%) |
-| Periodic $T=10\text{ s}$ (4.5 s wait) | 96.56% ($L=10\text{ s}$) | 10.0% / 10.0% | 1,200.8 mW (86.4%) | 3,008.0 mW (72.0%) | 143.4 mW (89.9%) | 1,950.6 mW (40.9%) |
+| `AO-Tri` (Always-On) | 96.56% | 100% / 100% | 8,858.0 mW (0.0%) | 10,730.0 mW (0.0%) | 1,625.9 mW (0.0%) | 3,497.9 mW (0.0%) |
+| **`T4 + KD-896D-GBDT`** | **95.05%** | 34.6% / 30.2% | **3,027.7 mW (65.8%)** | **4,853.4 mW (54.8%)** | **558.1 mW (65.7%)** | **2,383.8 mW (31.9%)** |
+| `T4 + 896D-GBDT` | 94.05% | 30.5% / 26.1% | 2,681.4 mW (69.7%) | 4,504.2 mW (58.0%) | 491.7 mW (69.8%) | 2,314.5 mW (33.8%) |
+| `T4 + 896D-LogReg` | 91.95% | 28.9% / 24.2% | 2,526.7 mW (71.5%) | 4,347.9 mW (59.5%) | 464.2 mW (71.4%) | 2,285.4 mW (34.7%) |
+| `T4 + AST` (ViT-Base) | 94.42% | 17.7% / 14.3% | 1,652.2 mW (81.3%) | **7,972.0 mW (25.7%)** | 284.6 mW (82.5%) | **6,604.4 mW (−88.8%)** |
+| **`T1 + KD-896D-GBDT`** | 93.92% | 0.0% / 34.6% | **2,427.9 mW (72.6%)** | **4,242.7 mW (60.5%)** | **44.2 mW (97.3%)** | **1,859.0 mW (46.9%)** |
+| Periodic $T=3\text{ s}$ ($L=1\text{ s}$: 32.3%) | 32.29% ($L=1\text{ s}$) | 33.3% / 33.3% | 3,186.0 mW (64.0%) | 5,010.0 mW (53.3%) | 542.6 mW (66.6%) | 2,366.6 mW (32.3%) |
+| Periodic $T=10\text{ s}$ (4.5 s wait) | 96.56% ($L=10\text{ s}$) | 10.0% / 10.0% | 1,200.8 mW (86.4%) | 3,008.0 mW (72.0%) | 163.4 mW (90.0%) | 1,970.6 mW (43.7%) |

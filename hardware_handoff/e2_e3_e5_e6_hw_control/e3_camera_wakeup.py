@@ -42,6 +42,7 @@ def run_single_trial(args, gpio_done: Pi5GpioPin, gpio_first: Pi5GpioPin, trial_
     t_usb_ready = time.perf_counter()
 
     frames_until_usable = 0
+    usable_found = False
     if args.dry_run:
         time.sleep(0.03)
         t_open = time.perf_counter()
@@ -51,6 +52,7 @@ def run_single_trial(args, gpio_done: Pi5GpioPin, gpio_first: Pi5GpioPin, trial_
         t_first_frame = time.perf_counter()
         time.sleep(0.08)
         frames_until_usable = 4
+        usable_found = True
         gpio_done.high()
         t_usable_frame = time.perf_counter()
         time.sleep(0.01)
@@ -85,20 +87,18 @@ def run_single_trial(args, gpio_done: Pi5GpioPin, gpio_first: Pi5GpioPin, trial_
                 delta = abs(luma - prev_luma) if prev_luma is not None else 999.0
                 prev_luma = luma
 
-                # Usable frame criterion: non-black + AE settled (or reached min_warmup_frames with valid brightness)
+                # Usable frame criterion: non-black + AE settled after min_warmup_frames
                 if f_idx >= args.min_warmup_frames and luma >= args.min_luma and delta <= args.settle_delta:
                     t_usable_frame = now
                     frames_until_usable = f_idx
+                    usable_found = True
                     gpio_done.high()
                     break
 
-            if t_usable_frame is None:
-                t_usable_frame = time.perf_counter()
-                frames_until_usable = args.max_frames
-                gpio_done.high()
-
-            time.sleep(0.01)  # 10 ms pulse
-            gpio_done.low()
+            # On timeout (no usable frame found): do NOT pull GPIO_DONE HIGH; record NaN failure!
+            if usable_found:
+                time.sleep(0.01)  # 10 ms pulse
+                gpio_done.low()
             if gpio_first is not None:
                 gpio_first.low()
         finally:
@@ -108,11 +108,12 @@ def run_single_trial(args, gpio_done: Pi5GpioPin, gpio_first: Pi5GpioPin, trial_
         "trial": trial_idx,
         "mode": "cold_boot" if args.cold_boot else "warm_open",
         "device": args.device,
+        "usable_found": usable_found,
         "t_usb_enum_ms": round((t_usb_ready - t_start) * 1000.0, 2),
         "t_cam_open_ms": round((t_open - t_usb_ready) * 1000.0, 2),
-        "t_first_frame_total_ms": round((t_first_frame - t_start) * 1000.0, 2),
-        "t_usable_frame_total_ms": round((t_usable_frame - t_start) * 1000.0, 2),
-        "frames_until_usable": frames_until_usable,
+        "t_first_frame_total_ms": round((t_first_frame - t_start) * 1000.0, 2) if t_first_frame is not None else float("nan"),
+        "t_usable_frame_total_ms": round((t_usable_frame - t_start) * 1000.0, 2) if usable_found else float("nan"),
+        "frames_until_usable": frames_until_usable if usable_found else -1,
     }
 
 
@@ -145,12 +146,19 @@ def main():
         for i in range(args.trials):
             r = run_single_trial(args, gpio_done, gpio_first, i)
             rows.append(r)
+            status = f"{r['t_usable_frame_total_ms']:6.1f} ms (frames={r['frames_until_usable']})" if r["usable_found"] else "TIMEOUT (NaN)"
             print(f"[E3 Trial {i:02d}] usb={r['t_usb_enum_ms']:6.1f} ms | first_frame={r['t_first_frame_total_ms']:6.1f} ms | "
-                  f"usable_frame={r['t_usable_frame_total_ms']:6.1f} ms (frames={r['frames_until_usable']})")
+                  f"usable_frame={status}")
     finally:
         gpio_done.close()
         if gpio_first is not None:
             gpio_first.close()
+
+    n_ok = sum(1 for r in rows if r["usable_found"])
+    n_fail = len(rows) - n_ok
+    valid_ms = [r["t_usable_frame_total_ms"] for r in rows if r["usable_found"]]
+    mean_s = f"{np.mean(valid_ms):.1f} ms" if valid_ms else "N/A"
+    print(f"📊 E3 Summary: {n_ok}/{len(rows)} succeeded, {n_fail} timed out (NaN) | valid usable mean = {mean_s}")
 
     with open(args.out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

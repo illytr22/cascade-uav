@@ -10,11 +10,14 @@ Two datasheet-backed hardware profiles:
        - Cam: Marshall CV505 (6,000 mW max @ 12V; datasheet specifies max only)
        - Sensor-only AO-Tri = 8,858.0 mW (8.86 W)
 
-  2. Low-Power Edge (Profile B):
+  2. Low-Power Edge (Profile B — 2.4 GHz-Capable SDR):
        - Mic: TDK ICS-43434 MEMS (0.9 mW high-perf @ 1.8V/490uA; 0.4 mW low-power)
-       - RF:  RTL-SDR Blog V4 (1,300 mW; 250-270 mA @ 5V USB, midpoint 260 mA)
+       - RF:  Analog Devices ADALM-PLUTO / PlutoSDR (1,500 mW typ. RX @ 5V USB;
+              AD9363 325 MHz–3.8 GHz, natively receives 2.4415 GHz UAV band;
+              HackRF One 2,500 mW @ 5V/500mA also included as upper-bound reference)
+              [NOTE: RTL-SDR Blog V4 maxes out at ~1.766 GHz and cannot receive 2.4 GHz.]
        - Cam: OmniVision OV2640 (125 mW active UXGA 15 fps; bare sensor, excl. ISP/USB bridge)
-       - Sensor-only AO-Tri = 1,425.9 mW (1.43 W)
+       - Sensor-only AO-Tri = 1,625.9 mW (1.63 W)
 
   Host / Compute models reported alongside Sensor-Only:
        - Sensor-Only: P_host_idle = 0, P_compute = 0 (pure sensor-subsystem power)
@@ -79,14 +82,19 @@ PROFILES = {
         "include_compute": False,
     },
     "edge_sensor": {
-        "label": "Low-Power Edge (Sensor-Only: ICS-43434 + RTL-SDR V4 + OV2640)",
-        "p_idle": 0.0, "p_mic": 0.9, "p_rf": 1300.0, "p_cam": 125.0,
+        "label": "Low-Power Edge (Sensor-Only: ICS-43434 + ADALM-PLUTO + OV2640)",
+        "p_idle": 0.0, "p_mic": 0.9, "p_rf": 1500.0, "p_cam": 125.0,
         "include_compute": False,
     },
     "edge_pi5": {
-        "label": "Low-Power Edge + Pi 5 Host (1.8 W Idle)",
-        "p_idle": 1800.0, "p_mic": 0.9, "p_rf": 1300.0 + 36.0, "p_cam": 125.0 + 36.0,
+        "label": "Low-Power Edge + Pi 5 Host (1.8 W Idle, ADALM-PLUTO)",
+        "p_idle": 1800.0, "p_mic": 0.9, "p_rf": 1500.0 + 36.0, "p_cam": 125.0 + 36.0,
         "include_compute": True,
+    },
+    "edge_hackrf_sensor": {
+        "label": "Low-Power Edge Upper-Bound (Sensor-Only: ICS-43434 + HackRF One 2.5W + OV2640)",
+        "p_idle": 0.0, "p_mic": 0.9, "p_rf": 2500.0, "p_cam": 125.0,
+        "include_compute": False,
     },
     "legacy_c3": {
         "label": "Legacy C3 Placeholder (500/50/1536/3536 mW)",
@@ -301,8 +309,8 @@ def plot_dual_profile_pareto(df_t2a, df_pdc, bench, ledger_sha):
         (axes[0], "trident_sensor", 8858.0,
          "(a) TRIDENT Original Hardware (Sensor-Only)\nSamson Meteor 0.35 W + USRP B210 2.51 W + Marshall CV505 6.00 W",
          "Sensor-Subsystem Power (Watts)"),
-        (axes[1], "edge_sensor", 1425.9,
-         "(b) Low-Power Edge Hardware (Sensor-Only)\nTDK ICS-43434 0.9 mW + RTL-SDR V4 1.30 W + OV2640 0.125 W",
+        (axes[1], "edge_sensor", 1625.9,
+         "(b) Low-Power 2.4 GHz Edge Hardware (Sensor-Only)\nTDK ICS-43434 0.9 mW + ADALM-PLUTO 1.50 W + OV2640 0.125 W",
          "Sensor-Subsystem Power (Watts)"),
     ]
 

@@ -10,14 +10,17 @@ This directory contains all models, feature specifications, verification test ve
 hardware_handoff/
 ├── README.md                                  # This handoff guide
 ├── e0_e1_acoustic_gate/                       # [Part 1] STM32 Acoustic Gate (E0 Parity / E1 Latency & Power)
-│   ├── extract_896d_spec.py                   # Exact 896-D feature extraction spec & Python reference
+│   ├── extract_896d_spec.py                   # Exact 896-D spec (batch + STM32 streaming reference)
 │   ├── mel_filterbank_128x513.h / .npy        # Exact 128x513 HTK Mel filterbank matrix (for CMSIS-DSP)
-│   ├── kd_gbdt_fold1_seed42.joblib            # Fixed model (seed=42, fold=1) + budget-35% threshold theta_a=0.219239
-│   ├── kd_gbdt_model.h / kd_gbdt_model.c      # Zero-dependency pure C99 inference (100 trees / 1,008 nodes)
-│   ├── verify_c_model.c                       # Standalone C99 verifier (gcc verified: max_abs_diff = 3.58e-7, 100/100)
-│   ├── test_vectors_100.npz                   # 100 x 1-s test vectors (int16 PCM + 896-D features + scores/decisions)
-│   ├── test_vectors_100_summary.csv           # Summary table for all 100 test vectors
-│   ├── gate_metadata.json                     # Model metadata, thresholds, and C99 verification summary
+│   ├── kd_gbdt_fold1_seed42.joblib            # Main paper 10-s model (seed=42, fold=1, theta_a=0.219239)
+│   ├── kd_gbdt_model.h / kd_gbdt_model.c      # Zero-dependency C99 for 10-s main model (100 trees, 1,008 nodes)
+│   ├── verify_kd_gbdt.c                       # Standalone C99 verifier (max_abs_diff = 3.58e-7, 100/100)
+│   ├── test_vectors_100_10s.npz / _summary.csv# 100 x 10-s test vectors (160,000 int16 PCM + 896-D + scores; BG wake 28%)
+│   ├── kd_gbdt_1s_fold1_seed42.joblib         # Dedicated 1-s low-latency variant (trained & calibrated on 1-s windows)
+│   ├── kd_gbdt_1s_model.h / kd_gbdt_1s_model.c# Zero-dependency C99 for 1-s variant (max_abs_diff = 2.38e-7, 100/100)
+│   ├── verify_kd_gbdt_1s.c                    # Standalone C99 verifier for 1-s variant
+│   ├── test_vectors_100_1s.npz / _summary.csv # 100 x 1-s test vectors (16,000 int16 PCM + 896-D + scores; BG wake 16%)
+│   ├── gate_metadata.json                     # Metadata, thresholds, wake rates, and C99 verification summary
 │   └── export_gate_and_vectors.py             # One-click export & verification script
 ├── e4_host_models/                            # [Part 2] Raspberry Pi 5 Host RF/Camera Models (E4)
 │   ├── rf_fastpath.ts.pt                      # TorchScript: RF fast-path (50,785 params; T4 / T4')
@@ -30,32 +33,34 @@ hardware_handoff/
 └── e2_e3_e5_e6_hw_control/                    # [Part 3] Raspberry Pi 5 Hardware Control Scripts (E2/E3/E5/E6)
     ├── hw_common.py                           # Pi 5 gpiozero/gpiod wrapper + uhubctl wrapper + USB enum polling
     ├── e2_rtlsdr_wakeup.py                    # E2: RTL-SDR cold/warm wake-up -> first IQ buffer -> GPIO_DONE HIGH
-    ├── e3_camera_wakeup.py                    # E3: USB camera wake-up -> first frame & first usable frame -> GPIO_DONE
+    ├── e3_camera_wakeup.py                    # E3: USB camera wake-up -> first & usable frame (NaN on timeout!)
     ├── e5_usb_power_control.py                # E5: uhubctl USB hub/port discovery & power switching
-    ├── e6_schedule_replay.py                  # E6: Schedule-driven cascade wake-up replay with exact timestamps
-    └── e6_schedule_example.csv                # Example E6 replay schedule
+    ├── e6_schedule_replay.py                  # E6: Schedule replay supporting BOTH `--mode cold` and `--mode warm`
+    └── e6_schedule_paper_180win.csv           # Paper 180-window schedule (seed=42: 54 RF_THEN_CAM, 8 RF_ONLY, 118 SLEEP, hold=9s)
 ```
 
 ---
 
-## 1. STM32 Acoustic Gate (E0, E1) — Numerical Parity Checklist
+## 1. STM32 Acoustic Gate (E0, E1) — Matched 10-s Main & 1-s Variant
 
-1. **Exact 896-D Feature Parameters (see `extract_896d_spec.py`)**:
-   - Sample rate: `16,000 Hz`, 1-second window = `16,000` samples (`int16 / 32768.0f`), followed by **per-window Z-score normalization** (population std, `ddof=0`).
-   - STFT: `n_fft=1024`, `hop_length=256`, periodic Hann window, **`center=True` (512-sample reflect padding on both ends -> 63 frames per 1 s)**, **`power=2.0` (power spectrum `Re^2 + Im^2`, not magnitude)**.
-   - Mel filterbank: use the exported **`mel_filterbank_128x513.h`** directly on STM32 (`torchaudio` default HTK Mel scale with `norm=None`, not Slaney area normalization).
-   - Log compression & peak shift: `log_mel = 10 * log10(max(mel, 1e-10))`, then subtract the **global maximum** across all bins and frames.
-   - 1st & 2nd order deltas: `win_length=5`, replicate edge padding, regression kernel `[-2, -1, 0, +1, +2] / 10`.
-   - Temporal pooling: `[log_mel.mean, log_mel.std, log_mel.max, d1.mean, d1.std, d2.mean, d2.std]`, where **`.std()` uses unbiased standard deviation (`ddof=1`, denominator `T - 1`)**.
-2. **Two-Stage Debugging Workflow (E0)**:
-   - First feed `feat_896` from `test_vectors_100.npz` directly into `kd_gbdt_predict()` in `kd_gbdt_model.c` to verify tree inference parity (`max_abs_diff < 1e-5`; verified with `gcc` at `3.58e-7`, 100/100 identical decisions).
-   - Next feed `audio_int16` into the STM32 CMSIS-DSP 896-D extractor and compare element-wise against `feat_896`.
+Two strictly matched model/vector pairs are provided — **never mix a 10-s model with 1-s vectors**:
+
+- **Main Paper Model (10-s window, Table 1A / 2A: `95.05%` EffRec)**:
+  - `kd_gbdt_model.c` + `test_vectors_100_10s.npz` (`160,000` samples/clip, `theta_a = 0.219239`, Drone wake `100.0%`, BG wake `28.0%`).
+  - **STM32F4 Streaming Implementation**: Do **not** buffer 320 KB of raw 10-s PCM in RAM. Run frame-by-frame STFT with a 1,024-sample ring buffer; per-window Z-score scaling $\sigma$ adds a constant $-20\log_{10}(\sigma)$ in log-Mel space that cancels identically when subtracting `log_mel.max()` at the end of the 10-s window (`extract_896d_streaming_ref()` achieves **100/100 identical decisions** vs batch Z-score).
+- **Low-Latency Variant (1-s window, Table 2B: `90.23%` EffRec)**:
+  - `kd_gbdt_1s_model.c` + `test_vectors_100_1s.npz` (`16,000` samples/clip, trained & OOF-calibrated strictly on 1-s windows, Drone wake `98.0%`, BG wake `16.0%`).
+
+**Exact 896-D Parameters (`extract_896d_spec.py`)**:
+- `sr=16000`, `n_fft=1024`, `hop_length=256`, periodic Hann window, `center=True` (512-sample reflect padding), **`power=2.0`** (power spectrum, not magnitude).
+- Use **`mel_filterbank_128x513.h`** directly (HTK Mel scale, `norm=None`, no Slaney normalization).
+- `log_mel = 10 * log10(max(mel, 1e-10)) - max(log_mel)`, deltas `win_length=5` (`mode="replicate"`), pooling `[mean, std, max, d1_mean, d1_std, d2_mean, d2_std]` with **unbiased `std` (`ddof=1`, denominator `T - 1`)**.
 
 ---
 
 ## 2. Raspberry Pi 5 Host Backend Models (E4)
 
-Only `torch`, `numpy`, and `pandas` are required on the Raspberry Pi 5 (no training codebase needed):
+Only `torch`, `numpy`, and `pandas` are required on the Raspberry Pi 5:
 
 ```bash
 cd hardware_handoff/e4_host_models
@@ -63,18 +68,17 @@ python3 benchmark_pi5_e4.py --threads 1
 python3 benchmark_pi5_e4.py --threads 4
 ```
 
-- The script first asserts numerical parity against `sample_io_10.npz` (`max_abs_diff < 1e-4`), then executes 20 warmup runs followed by 100 consecutive timed inferences for `rf_fastpath`, `cam_ac_fusion` (`T4'` / `T1`), and `tri_fusion` (`T4` / `AO-Tri`), writing per-run timings to `e4_latency_100runs_t*.csv`.
-- **Preprocessing note**: Camera frames use `preprocess_camera_image(..., apply_center_roi=True)` in `preprocess_host.py`, which replaces the outer 20% border with the per-channel image mean (Center-ROI purification). Convert OpenCV BGR frames to RGB before calling.
-
 ---
 
-## 3. Hardware Control Scripts (E2, E3, E5, E6) — Important Caveats
+## 3. Hardware Control Scripts (E2, E3, E5, E6)
 
-1. **RTL-SDR Blog V4 Frequency Ceiling**: The R828D tuner supports up to **~1,766 MHz** and cannot natively tune to `2441.5 MHz` (PLL out-of-range error). `e2_rtlsdr_wakeup.py` defaults to **`--freq-mhz 1500.0`** to measure USB enumeration, PLL lock, first IQ buffer arrival, and power draw. Native 2.4 GHz RF capture requires a downconverter or a 2.4 GHz-capable SDR (e.g., USRP B210, PlutoSDR, HackRF).
-2. **Raspberry Pi 5 GPIO**: Pi 5 uses the RP1 I/O controller, so legacy `RPi.GPIO` is incompatible. Scripts use `python3-gpiozero` + `python3-lgpio` (with `python3-libgpiod` v2 fallback).
-3. **Discover USB Hub/Port IDs First**:
+1. **SDR 2.4 GHz Note**: In the paper's Low-Power Edge datasheet profile (Profile B), we use **Analog Devices ADALM-PLUTO (PlutoSDR, 325 MHz–3.8 GHz, 1.5 W typ. RX)** which natively covers the 2.4415 GHz UAV band (RTL-SDR V4 maxes out at ~1.77 GHz). For E2 USB/PLL wake-up bench tests with an RTL-SDR V4, `e2_rtlsdr_wakeup.py` defaults to `--freq-mhz 1500.0`.
+2. **E3 Timeout Handling**: If no usable AE-settled frame arrives within `--max-frames`, `e3_camera_wakeup.py` leaves `GPIO_DONE` LOW, logs `usable_found=False` and `t_usable_frame_total_ms=NaN`, and reports the timeout count separately.
+3. **E6 180-Window Schedule (Cold & Warm Modes)**:
    ```bash
-   sudo apt install -y uhubctl python3-gpiozero python3-lgpio
-   python3 e5_usb_power_control.py --list
+   # Cold-boot mode (USB power-cycled via uhubctl between wake-ups, 3 rounds):
+   python3 e6_schedule_replay.py --schedule e6_schedule_paper_180win.csv --mode cold --rf-hub 1-1 --rf-port 2 --cam-hub 1-1 --cam-port 3
+   # Warm-standby mode (USB stays powered ON between wake-ups, 3 rounds):
+   python3 e6_schedule_replay.py --schedule e6_schedule_paper_180win.csv --mode warm --rf-hub 1-1 --rf-port 2 --cam-hub 1-1 --cam-port 3
    ```
-   Pass the discovered `--hub` and `--port` values to E2, E3, and E6. All scripts support `--dry-run` for offline testing.
+4. **Raspberry Pi 5 GPIO & USB Discovery**: Pi 5 requires `python3-gpiozero python3-lgpio` (legacy `RPi.GPIO` is incompatible with RP1). Run `python3 e5_usb_power_control.py --list` first to identify `--hub` and `--port`.

@@ -1,6 +1,6 @@
 #include "kd_gbdt_model.h"
 
-float kd_gbdt_predict(const float x[KD_GBDT_NUM_FEATURES]) {
+float kd_gbdt_predict(const float x[896]) {
     float acc = 0.577409416f;
 
     /* Tree 0 */
@@ -2025,6 +2025,6 @@ float kd_gbdt_predict(const float x[KD_GBDT_NUM_FEATURES]) {
     return acc;
 }
 
-int kd_gbdt_decide(const float x[KD_GBDT_NUM_FEATURES]) {
+int kd_gbdt_decide(const float x[896]) {
     return (kd_gbdt_predict(x) >= KD_GBDT_THETA_A) ? 1 : 0;
 }
