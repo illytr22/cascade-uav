@@ -198,7 +198,7 @@
 | Component / Term | **Profile A: TRIDENT Original** | **Profile B: Low-Power 2.4 GHz Edge** | Conditions & Source |
 | :--- | :---: | :---: | :--- |
 | **Microphone** | **350 mW** (peak 500 mW) | **0.9 mW** (LP 0.4 mW) | A: Samson Meteor (5 V, 70/100 mA); B: TDK ICS-43434 (1.8 V, 490/230 µA) |
-| **RF Receiver (2.4 GHz)** | **2,508 mW** (1-ch, 56 Msps) | **1,500 mW** (typ. RX) | A: Ettus USRP B210 (Ettus KB, 6 V); B: ADALM-PLUTO (AD9363, 325 MHz–3.8 GHz, USB 4.5–5.5 V spec; ~1.5 W typ. RX from community/bench measurements, within 2.5 W USB 2.0 limit; HackRF One official 2.5 W upper bound also in CSV) |
+| **RF Receiver (2.4 GHz)** | **2,508 mW** (1-ch, 56 Msps) | **1,500 mW** *(est., pending E5 bench test)* / **2,500 mW** *(HackRF One official)* | A: Ettus USRP B210 (Ettus KB, 6 V); B: ADALM-PLUTO (AD9363, 325 MHz–3.8 GHz, ~1.5 W estimated RX pending E5 bench measurement); official HackRF One 2.5 W (500 mA @ 5 V) upper bound yields `T4+KD-GBDT = 904.4 mW` (**65.6%** sensor saving vs `2,625.9 mW`), `T1+KD-GBDT = 44.2 mW` (**98.3%** saving) |
 | **Camera** | **6,000 mW** (max 6 W) | **125 mW** (bare sensor) | A: Marshall CV505 (12 V max); B: OmniVision OV2640 (UXGA 15 fps, excl. ISP/USB bridge) |
 | **Sensor-Only `AO-Tri`** | **8,858.0 mW (8.86 W)** | **1,625.9 mW (1.63 W)** | $P_{\text{mic}} + P_{\text{rf}} + P_{\text{cam}}$ |
 | **With Pi 5 Host Idle `AO-Tri`** | **10,730.0 mW (10.73 W)** | **3,497.9 mW (3.50 W)** | Adds Raspberry Pi 5 idle 1,800 mW (Geerling) + 36 mW/modality backend CNN inference delta |
@@ -235,23 +235,29 @@
 
 > Data: [ext_uda_paired_bootstrap_ci.csv](./ext_uda_paired_bootstrap_ci.csv) | [ext_16ch_within_scene_auroc.csv](./ext_16ch_within_scene_auroc.csv) | [ext_uda_vs_supervised_same_pool.csv](./ext_uda_vs_supervised_same_pool.csv) | [ext_uda_uav_ratio_sensitivity.csv](./ext_uda_uav_ratio_sensitivity.csv)
 
-| Held-Out Test Set | `KD-896D-GBDT`<br>Zero-Shot AUROC | `AST` Teacher<br>Zero-Shot AUROC | **UDA AST Re-Distill**<br>`KD-896D-GBDT` AUROC | **Supervised Same-Pool**<br>`KD-896D-GBDT` AUROC | `Δ(UDA − ZS)` [Paired 95% CI] | `Δ(UDA − AST)` [Paired 95% CI] |
+| Held-Out Test Set | `KD-896D-GBDT`<br>Zero-Shot AUROC (Single Fit) | `AST` Teacher<br>Zero-Shot AUROC | **UDA AST Re-Distill**<br>`KD-896D-GBDT` AUROC | **Supervised Reference**<br>`KD-896D-GBDT` AUROC | `Δ(UDA − ZS)` [Paired 95% CI] | `Δ(UDA − AST)` [Paired 95% CI] |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **16-Channel** (`A3` Holdout, 68 UAV / 16 BG) | 0.4793* | 0.7487 | **0.7528** | **0.8747** ($k=10$) | **`+0.2735 [+0.1656, +0.3776]` SIG** | `+0.0041 [-0.0483, +0.0519]` (parity) |
-| **Western Sydney** (`Test 1+2`, 134 UAV / 40 BG*) | 0.5767 | 0.7670 | **0.7015** | **0.7976** (2 flights) | **`+0.1248 [+0.0142, +0.2354]` SIG** | `-0.0655 [-0.2043, +0.0745]` (parity) |
-| **ITU-ARIS** (`IntervalDisjoint_Test`, 1 s) | 0.7515 | 0.8329 | **0.8373** | **0.9951** (train+val) | `+0.0858 [-0.0855, +0.2611]` (n.s.) | `+0.0044 [-0.0344, +0.0405]` (parity) |
+| **16-Channel** (`A3` Holdout, 68 UAV / 16 BG) | **0.4666** *(5-fold ens: 0.4793)* | 0.7487 | **0.7528** | **0.8504±0.036** *(10-draw few-shot, k=10)* | **`+0.2735 [+0.1656, +0.3776]` SIG** | `+0.0041 [-0.0483, +0.0519]` (parity) |
+| **Western Sydney** (`Test 1+2`, 134 UAV / 40 BG*) | **0.5767** | 0.7670 | **0.7015** | **0.7976** *(2 train flights)* | **`+0.1248 [+0.0142, +0.2354]` SIG** | `-0.0655 [-0.2043, +0.0745]` (parity) |
+| **ITU-ARIS** (`IntervalDisjoint_Test`, 1 s) | **0.7515** | 0.8329 | **0.8373** | **0.9951** *(Full In-Domain, 3,817 win — not few-shot)* | `+0.0858 [-0.0855, +0.2611]` (n.s.) | `+0.0044 [-0.0344, +0.0405]` (parity) |
 
-- **Disambiguation of 16-Channel Zero-Shot AUROC Values & Within-Scene Audit**:
-  - `0.5273` = Full E2 (`200 UAV` vs `28 Real BG`); `0.4793` = `A3` Holdout (`68 A3 UAV` vs `16 Test BG`, 5-fold ensemble); `0.4666` = `A3` Holdout (single full-TRIDENT fit); `0.4697` = 0%-UAV (BG-only) re-distillation on `A3` Holdout.
+- **Canonical Single-Model Zero-Shot & Within-Scene Audit**:
+  - Main-text zero-shot uses the **single full-TRIDENT deployed model** (`0.5042` on full 200+28 16-Channel; `0.4666` on `A3` Holdout; 5-fold ensemble `0.5273` / `0.4793` noted in footnote only).
   - **Within-Scene vs Cross-Scene Audit** ([ext_16ch_within_scene_auroc.csv](./ext_16ch_within_scene_auroc.csv)): Label integrity verified 100%. In matched quiet conditions (`quiet_outdoor` UAV vs quiet BG), zero-shot `KD-896D-GBDT` achieves **`0.6958`** (`AST = 0.8561`); the `< 0.50` pooled AUROC arises from both scene-composition confounding (`quiet_outdoor` UAV vs urban traffic BG = **`0.2511`**) and genuine urban-traffic acoustic shift (`urban_outdoor` UAV vs urban BG = **`0.4166`**).
-- **UDA vs. Supervised Few-Shot Positioning (E4)** ([ext_uda_vs_supervised_same_pool.csv](./ext_uda_vs_supervised_same_pool.csv) | [ext_16ch_e4_fewshot_adaptation.csv](./ext_16ch_e4_fewshot_adaptation.csv)):
-  - On the exact same target pool, **supervised few-shot fine-tuning strictly outperforms UDA** (`16Ch k=5: 0.833 vs 0.581`; `k=10: 0.875 vs 0.625`; `WS: 0.798 vs 0.702`; `ITU: 0.995 vs 0.837`). Thus, **when flight-log labels are available (e.g., an operator test flight), supervised few-shot (`k=5–10`) is recommended**, whereas **UDA via AST re-distillation is positioned specifically for passive/unlogged deployments** where unlabeled site audio contains unannotated UAV activity (requiring ≥20–50% UAV fraction in the unlabeled pool: `0%/5%/10%/20%/50%/82%` -> `0.470/0.535/0.556/0.607/0.718/0.753` on 16-Channel and `0.505/0.548/0.614/0.717/0.807/0.837` on ITU-ARIS).
-- **E5 Distance & Height Radius (16-Channel)** ([ext_16ch_e5_distance_height.csv](./ext_16ch_e5_distance_height.csv) | [ext_16ch_e5_adapted_distance.csv](./ext_16ch_e5_adapted_distance.csv)):
-  - Zero-shot `AST` (`quiet_outdoor`): `5 m: 0.9475`, `10 m: 0.9406`, `20 m: 0.8927` (>91% TPR@35%), `30 m: 0.7687`, `50 m: 0.6195`, `70 m: 0.5075` (effective zero-shot radius ~20–30 m). After `k=20` supervised adaptation on `A3` holdout, `KD-896D-GBDT` achieves **`0.91–0.94` AUROC across `5–30 m`**, `0.795` at `50 m`, and **`0.779` at `70 m`**.
-- **E6 Noise Stress Test & 45 Controlled FSD50K Hard Negatives** ([ext_16ch_e6_snr_noise.csv](./ext_16ch_e6_snr_noise.csv) | [ext_16ch_e6_hard_negatives.csv](./ext_16ch_e6_hard_negatives.csv)):
-  - Held-out `A3` mixed with held-out Test BG at `Clean / 20 / 10 / 5 / 0 dB`: `E4 (k=20) KD-896D-GBDT` AUROC = `0.885 -> 0.870 -> 0.813 -> 0.790 -> 0.713`; `E4 (k=20) AST` = `0.931 -> 0.914 -> 0.872 -> 0.850 -> 0.784`.
-  - Controlled FSD50K Replays (45 recs, 10 categories, strictly separate from natural BG): under `E4 (k=20)` Target 1% BG threshold, hardest acoustic confusers are `fixed_wing_aircraft` (`AST 83.3% / KD-GBDT 16.7%`), `engine_starting` (`60% / 100%`), `engine_steady` (`20% / 80%`), `bus` (`44.4% / 77.8%`), and `mechanical_fan` (`37.5% / 62.5%`); `siren_alarm` is `0.0% / 0.0%`.
-- **E10 Footnotes**: (1) Western Sydney test BG has only **40 windows (6.7 min)** -> minimum FPR resolution is `2.5%` with wide CIs, so Western Sydney energy numbers are **indicative only**. (2) TRIDENT (`3,087.7 mW`) vs ITU-ARIS (`3,015.6 mW`) at identical `31.3%` BG FPR differ by `72 mW` strictly due to the 5% UAV prior term `0.05 * TPR` in Eq. (1) (`96.8%` vs `62.5%` TPR).
+- **10-Draw Class-Balanced Few-Shot Sweep: Supervised vs. UDA (E4)** ([ext_16ch_fewshot_10draws_ci.csv](./ext_16ch_fewshot_10draws_ci.csv)):
+  - With class-balanced weights and 10 random draws per $k$ on `A3` Holdout, supervised performance increases monotonically and **significantly outperforms UDA at every $k$**:
+    - $k=5$: UDA `0.564±0.047` vs Sup **`0.821±0.038`** (`Δ = +0.3045 [+0.195, +0.394]` SIG)
+    - $k=10$: UDA `0.612±0.043` vs Sup **`0.850±0.036`** (`Δ = +0.2722 [+0.171, +0.353]` SIG)
+    - $k=20$: UDA `0.684±0.020` vs Sup **`0.857±0.032`** (`Δ = +0.1889 [+0.113, +0.259]` SIG)
+    - $k=50$: UDA `0.733±0.014` vs Sup **`0.867±0.017`** (`Δ = +0.1380 [+0.068, +0.211]` SIG)
+    - $k=132$ (Full): UDA `0.753` vs Sup **`0.862`** (`Δ = +0.1092 [+0.042, +0.179]` SIG)
+  - **Positioning**: When flight-log labels exist, supervised few-shot (`k=5–10`) is strictly superior; UDA via AST re-distillation is positioned specifically for passive/unlogged deployments containing unannotated UAV activity (≥20–50% UAV fraction).
+- **E5 Leak-Free Distance Extrapolation (No `70 m` in Training, 10 Draws)** ([ext_16ch_e5_distance_no70m_leakfree.csv](./ext_16ch_e5_distance_no70m_leakfree.csv)):
+  - Adapting `k=20` strictly on `5–50 m` (ZERO `70 m` recordings in training) on `A3` Holdout: `KD-896D-GBDT` jumps from Zero-Shot `0.481 / 0.462 / 0.474 / 0.422 / 0.497 / 0.465` (`5 / 10 / 20 / 30 / 50 / 70 m`) to **`0.935±0.027 / 0.934±0.021 / 0.928±0.019 / 0.928±0.020 / 0.773±0.037 / 0.741±0.059`** (`AST`: `0.907→0.966` at 5 m; **`0.431→0.734±0.087`** at unseen 70 m).
+- **E6 Noise Stress Test & 45 Controlled FSD50K Hard Negatives (Exact Counts)** ([ext_16ch_e6_snr_noise.csv](./ext_16ch_e6_snr_noise.csv) | [ext_16ch_e6_hard_negatives_counts.csv](./ext_16ch_e6_hard_negatives_counts.csv)):
+  - Held-out `A3` mixed with Test BG at `Clean / 20 / 10 / 5 / 0 dB`: `E4 (k=20) KD-896D-GBDT` AUROC = `0.885 -> 0.870 -> 0.813 -> 0.790 -> 0.713`; `AST` = `0.931 -> 0.914 -> 0.872 -> 0.850 -> 0.784`.
+  - Controlled FSD50K Replays (45 recs, 10 categories, Target 1% BG threshold, exact `windows` / `recs` counts): `engine_starting` (`AST 5/5 [5/5]`, `KD 5/5 [5/5]`), `bus` (`5/9 [3/5]`, `9/9 [5/5]`), `crowd` (`4/6 [4/4]`, `6/6 [4/4]`), `drill_power_tool` (`7/12 [4/5]`, `10/12 [5/5]`), `mechanical_fan` (`5/8 [4/6]`, `5/8 [5/6]`), `engine_steady` (`3/5 [3/5]`, `4/5 [4/5]`), `motorcycle` (`2/5 [2/5]`, `4/5 [4/5]`), `fixed_wing_aircraft` (`2/6 [2/5]`, `1/6 [1/5]`), `insect` (`2/7 [2/4]`, `4/7 [3/4]`), `siren_alarm` (`0/1 [0/1]`, `0/1 [0/1]`).
+- **E10 Footnotes & UAV Prior Sensitivity Appendix** ([ext_e10_prior_sensitivity.csv](./ext_e10_prior_sensitivity.csv)): (1) Western Sydney test BG has only **40 windows (6.7 min)** -> minimum FPR resolution `2.5%`, so Western Sydney energy numbers are **indicative only**. (2) TRIDENT vs ITU-ARIS at `31.3%` BG FPR differ by `72 mW` due to the `0.05 * TPR` prior term (`96.8%` vs `62.5%` TPR). (3) Across `prior ∈ {1%, 5%, 20%}`, E10 conclusions are invariant (e.g., TRIDENT saving `65.8% / 65.1% / 62.7%`; 16-Channel UDA `44.6% / 45.2% / 47.1%`; ITU-ARIS UDA `61.4% / 61.2% / 60.4%`).
 
 ### E9: True 3-Dataset 10-s LODO vs 1-s Single-Source Transfer
 
