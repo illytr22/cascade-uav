@@ -215,3 +215,36 @@
 | **`T1 + KD-896D-GBDT`** | 93.92% | 0.0% / 34.6% | **2,427.9 mW (72.6%)** | **4,242.7 mW (60.5%)** | **44.2 mW (97.3%)** | **1,859.0 mW (46.9%)** |
 | Periodic $T=3\text{ s}$ ($L=1\text{ s}$: 32.3%) | 32.29% ($L=1\text{ s}$) | 33.3% / 33.3% | 3,186.0 mW (64.0%) | 5,010.0 mW (53.3%) | 542.6 mW (66.6%) | 2,366.6 mW (32.3%) |
 | Periodic $T=10\text{ s}$ (4.5 s wait) | 96.56% ($L=10\text{ s}$) | 10.0% / 10.0% | 1,200.8 mW (86.4%) | 3,008.0 mW (72.0%) | 163.4 mW (90.0%) | 1,970.6 mW (43.7%) |
+
+---
+
+## 8. Cross-Dataset Generalization Across 4 UAV Acoustic Datasets (E2–E10)
+
+> Scripts: [ext_16ch_e2_e3_e5.py](../ext_16ch_e2_e3_e5.py), [ext_16ch_e4_e6.py](../ext_16ch_e4_e6.py), [ext_ws_e7.py](../ext_ws_e7.py), [ext_itu_e8_e9_e10.py](../ext_itu_e8_e9_e10.py)  
+> Splits & Hashed Ledgers: `ext_16ch_splits.json`, `ext_16ch_master_ledger.csv` (`SHA-256: 8f75ae5efada702b...`), `ext_ws_splits.json`, `ext_ws_master_ledger.csv` (`SHA-256: 1f80c937c3c0604c...`), `ext_itu_master_ledger.csv` (`SHA-256: 4dbf291d1ce3a89b...`)
+
+### External Datasets, Licenses, and Scope Boundaries
+- **16-Channel UAV Acoustic Dataset v1.1.0** (CC BY 4.0; Southeast University): 273 recordings (200 hovering DJI Flip, 28 real field background ~100 min, 45 controlled FSD50K replays kept strictly separate), 48 kHz -> 16 kHz. *Boundary*: single UAV model, hovering only (cross-array / cross-site generalization).
+- **Western Sydney Multi-Array Acoustic UAV Dataset**: 4 real outdoor moving flights across 2 sites (445 active 10-s windows with 3D GPS 4–183 m + 101 ambient outdoor windows ~16.8 min), 48 kHz -> 16 kHz.
+- **ITU-ARIS Lab Acoustic Drone Dataset v1.0.0** (DOI `10.5281/zenodo.22682339`, CC BY 4.0): 5,491 1-s segments (4,491 drone + 1,000 background), 22.05 kHz -> 16 kHz, strictly split via `groups.json` / `split_interval_disjoint.json` (50% overlap). *Boundary*: single continuous session (~8.3 min BG); not used for FA/hr claims; evaluated strictly with 1-s models.
+
+### Cross-Dataset Summary (Zero-Shot, BG-Only Recalibration, and Zero-Label AST Re-Distillation)
+
+| Target Dataset & Protocol | `KD-896D-GBDT`<br>Zero-Shot AUROC (BG FPR) | `AST` Teacher<br>Zero-Shot AUROC | **Zero-Label AST Re-Distill**<br>`KD-896D-GBDT` Test AUROC | Key Physical / Few-Shot Finding |
+| :--- | :---: | :---: | :---: | :--- |
+| **16-Channel** (E2/E3/E4/E5, 10 s) | 0.5273 (94.5%) | **0.7874** | **0.7528** `[0.670, 0.840]` | Quiet-outdoor radius ~20–30 m (5–10 m AST AUROC `0.94–0.95`); $k=10$–20 target recs lift `KD-GBDT` to **`0.87–0.88`** (`5–30 m` >0.91) |
+| **Western Sydney** (E7, 10 s moving) | 0.5559 (89.1%) | **0.7670** (Site 2: **0.8967**) | **0.7015** `[0.578, 0.810]` | `<20 m` 3D GPS AUROC **`0.976–0.990`** (`100%` TPR); `20–40 m` **`0.81–0.86`**; hits outdoor wind floor at `80–100 m` |
+| **ITU-ARIS** (E8, 1 s long-range) | **0.8200** (99.4%) | **0.8867** | **0.8373** `[0.742, 0.910]` | Matches/exceeds `AST` test AUROC (`0.8329`) with 0 target labels; in-domain upper bound `0.9951` |
+| **E9 LODO -> TRIDENT** (Train: 16Ch+WS) | **0.7364** | **0.8571** | — | `896D-LogReg` achieves `0.8116` (`Rec@1% = 36.5%`) |
+
+### E10: Cross-Dataset Real-Background Energy Projection (`T4 + KD-896D-GBDT`, Datasheet Profiles A & B)
+
+> Data: [ext_e10_energy_projection.csv](./ext_e10_energy_projection.csv)
+
+| Real Background Corpus | Gate Condition | Measured BG FPR | TRIDENT Original<br>Sensor-Only (Saving) | ADALM-PLUTO Edge<br>Sensor-Only (Saving) | ADALM-PLUTO + Pi 5<br>System Power (Saving) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| 16-Channel (100 min Real BG) | E2 Zero-Shot (uncalibrated) | 94.5% | 8,203.0 mW (7.4%) | 1,536.7 mW (5.5%) | 3,406.1 mW (2.6%) |
+| 16-Channel (100 min Real BG) | **0-Label AST Re-Distill (Tgt 10%)** | **12.9%** | **1,496.9 mW (83.1%)** | **237.6 mW (85.4%)** | **2,050.0 mW (41.4%)** |
+| Western Sydney (16.8 min BG) | E7 Zero-Shot (uncalibrated) | 89.1% | 7,756.8 mW (12.4%) | 1,450.3 mW (10.8%) | 3,315.8 mW (5.2%) |
+| Western Sydney (16.8 min BG) | **E7 BG-Recal (Tgt 35%)** | **20.0%** | **2,053.9 mW (76.8%)** | **341.2 mW (79.0%)** | **2,158.2 mW (38.3%)** |
+| ITU-ARIS* (8.3 min single-session) | **E8 BG-Recal 1s (Tgt 35%)** | **31.3%** | **3,010.3 mW (66.0%)** | **530.7 mW (67.4%)** | **2,355.9 mW (32.6%)** |

@@ -1,0 +1,104 @@
+{
+  "dataset": "Western_Sydney_Acoustic_UAV",
+  "primary_channel": "dev1_ch0",
+  "eval_channels": [
+    "dev1_ch0",
+    "dev1_ch2",
+    "dev1_ch4",
+    "dev2_ch0"
+  ],
+  "n_uav_windows_total": 445,
+  "n_bg_windows_total": 101,
+  "n_bg_cal_train": 61,
+  "n_bg_test": 40,
+  "segments": [
+    {
+      "flight_id": "test1_flight5",
+      "segment_id": "test1_flight5_pre_bg",
+      "site": "Site_2",
+      "split_role": "test",
+      "has_uav": 0,
+      "n_win": 7
+    },
+    {
+      "flight_id": "test1_flight5",
+      "segment_id": "test1_flight5_uav",
+      "site": "Site_2",
+      "split_role": "test",
+      "has_uav": 1,
+      "n_win": 15
+    },
+    {
+      "flight_id": "test2_flight2",
+      "segment_id": "test2_flight2_no_drone_1",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 0,
+      "n_win": 28
+    },
+    {
+      "flight_id": "test2_flight2",
+      "segment_id": "test2_flight2_no_drone_2",
+      "site": "Site_1",
+      "split_role": "test",
+      "has_uav": 0,
+      "n_win": 28
+    },
+    {
+      "flight_id": "test2_flight2",
+      "segment_id": "test2_flight2_pre_bg",
+      "site": "Site_1",
+      "split_role": "test",
+      "has_uav": 0,
+      "n_win": 5
+    },
+    {
+      "flight_id": "test2_flight2",
+      "segment_id": "test2_flight2_uav",
+      "site": "Site_1",
+      "split_role": "test",
+      "has_uav": 1,
+      "n_win": 119
+    },
+    {
+      "flight_id": "train_flight1",
+      "segment_id": "train_flight1_pre_bg",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 0,
+      "n_win": 8
+    },
+    {
+      "flight_id": "train_flight1",
+      "segment_id": "train_flight1_uav",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 1,
+      "n_win": 176
+    },
+    {
+      "flight_id": "train_flight11",
+      "segment_id": "train_flight11_post_bg",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 0,
+      "n_win": 12
+    },
+    {
+      "flight_id": "train_flight11",
+      "segment_id": "train_flight11_pre_bg",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 0,
+      "n_win": 13
+    },
+    {
+      "flight_id": "train_flight11",
+      "segment_id": "train_flight11_uav",
+      "site": "Site_1",
+      "split_role": "train",
+      "has_uav": 1,
+      "n_win": 135
+    }
+  ]
+}
