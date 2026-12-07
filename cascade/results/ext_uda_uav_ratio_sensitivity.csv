@@ -1,0 +1,13 @@
+dataset,uav_ratio,n_unlab_bg,n_unlab_uav,auroc_mean,auroc_std
+"16-Channel (A3 Holdout, 10-s)",0% (BG-only),260,0,0.4697,0.0
+"16-Channel (A3 Holdout, 10-s)",5% UAV,260,14,0.5347,0.02
+"16-Channel (A3 Holdout, 10-s)",10% UAV,260,29,0.5558,0.0288
+"16-Channel (A3 Holdout, 10-s)",20% UAV,260,65,0.6069,0.0212
+"16-Channel (A3 Holdout, 10-s)",50% UAV,260,260,0.7184,0.0091
+"16-Channel (A3 Holdout, 10-s)",Natural (82% UAV),260,1213,0.7528,0.0
+"ITU-ARIS (Test, 1-s)",0% (BG-only),850,0,0.5053,0.0
+"ITU-ARIS (Test, 1-s)",5% UAV,850,45,0.5481,0.02
+"ITU-ARIS (Test, 1-s)",10% UAV,850,94,0.6137,0.0102
+"ITU-ARIS (Test, 1-s)",20% UAV,850,212,0.7174,0.0166
+"ITU-ARIS (Test, 1-s)",50% UAV,850,850,0.8065,0.0222
+"ITU-ARIS (Test, 1-s)",Natural (82% UAV),850,3817,0.8373,0.0

@@ -220,31 +220,58 @@
 
 ## 8. Cross-Dataset Generalization Across 4 UAV Acoustic Datasets (E2–E10)
 
-> Scripts: [ext_16ch_e2_e3_e5.py](../ext_16ch_e2_e3_e5.py), [ext_16ch_e4_e6.py](../ext_16ch_e4_e6.py), [ext_ws_e7.py](../ext_ws_e7.py), [ext_itu_e8_e9_e10.py](../ext_itu_e8_e9_e10.py)  
-> Splits & Hashed Ledgers: `ext_16ch_splits.json`, `ext_16ch_master_ledger.csv` (`SHA-256: 8f75ae5efada702b...`), `ext_ws_splits.json`, `ext_ws_master_ledger.csv` (`SHA-256: 1f80c937c3c0604c...`), `ext_itu_master_ledger.csv` (`SHA-256: 4dbf291d1ce3a89b...`)
+> Scripts: [ext_16ch_e2_e3_e5.py](../ext_16ch_e2_e3_e5.py), [ext_16ch_e4_e6.py](../ext_16ch_e4_e6.py), [ext_ws_e7.py](../ext_ws_e7.py), [ext_itu_e8_e9_e10.py](../ext_itu_e8_e9_e10.py), [ext_audit_and_fixes.py](../ext_audit_and_fixes.py)  
+> Splits & Hashed Ledgers: `ext_16ch_splits.json` (12 cal BG recs / 43.3 min vs 16 disjoint test BG recs / 54.3 min), `ext_16ch_master_ledger.csv` (`SHA-256: 8f75ae5efada702b...`), `ext_ws_splits.json`, `ext_ws_master_ledger.csv` (`SHA-256: 1f80c937c3c0604c...`), `ext_itu_master_ledger.csv` (`SHA-256: 4dbf291d1ce3a89b...`)
 
 ### External Datasets, Licenses, and Scope Boundaries
-- **16-Channel UAV Acoustic Dataset v1.1.0** (CC BY 4.0; Southeast University): 273 recordings (200 hovering DJI Flip, 28 real field background ~100 min, 45 controlled FSD50K replays kept strictly separate), 48 kHz -> 16 kHz. *Boundary*: single UAV model, hovering only (cross-array / cross-site generalization).
-- **Western Sydney Multi-Array Acoustic UAV Dataset**: 4 real outdoor moving flights across 2 sites (445 active 10-s windows with 3D GPS 4–183 m + 101 ambient outdoor windows ~16.8 min), 48 kHz -> 16 kHz.
+- **16-Channel UAV Acoustic Dataset v1.1.0** (CC BY 4.0; Southeast University): 273 recordings (200 hovering DJI Flip, 28 real field background ~97.6 min split 12 cal / 16 test by `recording_id`, 45 controlled FSD50K replays kept strictly separate), 48 kHz -> 16 kHz. *Boundary*: single UAV model, hovering only (cross-array / cross-site generalization).
+- **Western Sydney Multi-Array Acoustic UAV Dataset**: 4 real outdoor moving flights across 2 sites (445 active 10-s windows with 3D GPS 4–183 m + 101 ambient outdoor windows: 61 cal / 40 test), 48 kHz -> 16 kHz. *Boundary*: ~10 min Site-1 calibration background is insufficient for tight tail-quantile calibration across Site 2 (Target 10% -> Actual 27.5% FPR under UDA).
 - **ITU-ARIS Lab Acoustic Drone Dataset v1.0.0** (DOI `10.5281/zenodo.22682339`, CC BY 4.0): 5,491 1-s segments (4,491 drone + 1,000 background), 22.05 kHz -> 16 kHz, strictly split via `groups.json` / `split_interval_disjoint.json` (50% overlap). *Boundary*: single continuous session (~8.3 min BG); not used for FA/hr claims; evaluated strictly with 1-s models.
+- **Hardware Latency Scope**: `KD-896D-GBDT` inference time (`0.99 ms`) is measured on DGX Spark ARM64 1-thread CPU; the model is designed for STM32 deployment (`kd_gbdt_model.c`, 1,008 nodes), with on-MCU E1 latency pending hardware measurement.
 
-### Cross-Dataset Summary (Zero-Shot, BG-Only Recalibration, and Zero-Label AST Re-Distillation)
+### Cross-Dataset Summary (Matched Held-Out Test Sets + Paired Group-Bootstrap 95% CIs)
 
-| Target Dataset & Protocol | `KD-896D-GBDT`<br>Zero-Shot AUROC (BG FPR) | `AST` Teacher<br>Zero-Shot AUROC | **Zero-Label AST Re-Distill**<br>`KD-896D-GBDT` Test AUROC | Key Physical / Few-Shot Finding |
-| :--- | :---: | :---: | :---: | :--- |
-| **16-Channel** (E2/E3/E4/E5, 10 s) | 0.5273 (94.5%) | **0.7874** | **0.7528** `[0.670, 0.840]` | Quiet-outdoor radius ~20–30 m (5–10 m AST AUROC `0.94–0.95`); $k=10$–20 target recs lift `KD-GBDT` to **`0.87–0.88`** (`5–30 m` >0.91) |
-| **Western Sydney** (E7, 10 s moving) | 0.5559 (89.1%) | **0.7670** (Site 2: **0.8967**) | **0.7015** `[0.578, 0.810]` | `<20 m` 3D GPS AUROC **`0.976–0.990`** (`100%` TPR); `20–40 m` **`0.81–0.86`**; hits outdoor wind floor at `80–100 m` |
-| **ITU-ARIS** (E8, 1 s long-range) | **0.8200** (99.4%) | **0.8867** | **0.8373** `[0.742, 0.910]` | Matches/exceeds `AST` test AUROC (`0.8329`) with 0 target labels; in-domain upper bound `0.9951` |
-| **E9 LODO -> TRIDENT** (Train: 16Ch+WS) | **0.7364** | **0.8571** | — | `896D-LogReg` achieves `0.8116` (`Rec@1% = 36.5%`) |
+> Data: [ext_uda_paired_bootstrap_ci.csv](./ext_uda_paired_bootstrap_ci.csv) | [ext_16ch_audit_scene_scores.csv](./ext_16ch_audit_scene_scores.csv) | [ext_uda_uav_ratio_sensitivity.csv](./ext_uda_uav_ratio_sensitivity.csv)
 
-### E10: Cross-Dataset Real-Background Energy Projection (`T4 + KD-896D-GBDT`, Datasheet Profiles A & B)
+| Held-Out Test Set | `KD-896D-GBDT`<br>Zero-Shot AUROC | `AST` Teacher<br>Zero-Shot AUROC | **UDA AST Re-Distill**<br>`KD-896D-GBDT` AUROC | `Δ(UDA − ZS)` [Paired 95% CI] | `Δ(UDA − AST)` [Paired 95% CI] |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **16-Channel** (`A3` Holdout, 10 s) | 0.4793* | 0.7487 | **0.7528** | **`+0.2735 [+0.1656, +0.3776]` SIG** | `+0.0041 [-0.0483, +0.0519]` (parity) |
+| **Western Sydney** (`Test 1+2`, 10 s) | 0.5767 | 0.7670 | **0.7015** | **`+0.1248 [+0.0142, +0.2354]` SIG** | `-0.0655 [-0.2043, +0.0745]` (parity) |
+| **ITU-ARIS** (`IntervalDisjoint_Test`, 1 s) | 0.7515 | 0.8329 | **0.8373** | `+0.0858 [-0.0855, +0.2611]` (n.s.) | `+0.0044 [-0.0344, +0.0405]` (parity) |
+
+- **Audit of `0.4793*` (< 0.50) on 16-Channel**: Verified 100% label integrity (`has_uav=1` is strictly `{quiet_outdoor, urban_outdoor}`). The `< 0.50` AUROC is a real domain-shift inversion: TRIDENT-trained `KD-896D-GBDT` scores loud urban traffic backgrounds (`urban_crossroad` mean `0.726`, `campus_gate_traffic` `0.702`) higher than distant hovering DJI Flip in `quiet_outdoor` (`0.550`), whereas `AST` cleanly separates them (`quiet_outdoor` `0.757` vs `urban_crossroad` `0.588` / `real_background` `0.274`).
+- **Terminology & Unlabeled UAV-Ratio Prerequisite**: Background-only recalibration requires no UAV samples (only session-level known UAV-absent background). Unsupervised domain adaptation (UDA) via AST re-distillation requires unlabeled target-site audio containing UAV activity: sweeping unlabeled UAV fraction (`0% / 5% / 10% / 20% / 50% / Natural 82%`) yields `0.470 / 0.535 / 0.556 / 0.607 / 0.718 / 0.753` on 16-Channel and `0.505 / 0.548 / 0.614 / 0.717 / 0.807 / 0.837` on ITU-ARIS, confirming UDA requires a UAV-enriched unlabeled pool (≥20–50% UAV, e.g., a brief unannotated pre-deployment fly-by) and reaches parity with the `AST` teacher (`Δ ≈ 0`).
+
+### E9: True 3-Dataset 10-s LODO vs 1-s Single-Source Transfer
+
+> Data: [ext_e9_lodo_summary.csv](./ext_e9_lodo_summary.csv)
+
+- **True 3-Dataset LODO (10-s window)**:
+  - `16Ch + Western Sydney -> TRIDENT`: `KD-896D-GBDT` `0.7364`, `896D-LogReg` `0.8116`, `AST` **`0.8571`**
+  - `TRIDENT + Western Sydney -> 16Ch`: `KD-896D-GBDT` `0.5426`, `896D-LogReg` `0.5667`, `AST` **`0.6953`**
+  - `TRIDENT + 16Ch -> Western Sydney`: `KD-896D-GBDT` `0.5799`, `896D-LogReg` `0.5653`, `AST` **`0.7484`**
+- **Single-Source 1-s Cross-Dataset Transfer (separate from LODO)**:
+  - `TRIDENT_1s -> ITU_ARIS_1s` (all 5,491 / `IntervalDisjoint_Test`): `KD-896D-GBDT` `0.8200 / 0.7515`, `AST` **`0.8867 / 0.8329`**.
+
+### E10: Cross-Dataset Real-Background Energy Projection (`T4 + KD-896D-GBDT`, Matched Target 35% & 10% + UAV TPR)
 
 > Data: [ext_e10_energy_projection.csv](./ext_e10_energy_projection.csv)
 
-| Real Background Corpus | Gate Condition | Measured BG FPR | TRIDENT Original<br>Sensor-Only (Saving) | ADALM-PLUTO Edge<br>Sensor-Only (Saving) | ADALM-PLUTO + Pi 5<br>System Power (Saving) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| 16-Channel (100 min Real BG) | E2 Zero-Shot (uncalibrated) | 94.5% | 8,203.0 mW (7.4%) | 1,536.7 mW (5.5%) | 3,406.1 mW (2.6%) |
-| 16-Channel (100 min Real BG) | **0-Label AST Re-Distill (Tgt 10%)** | **12.9%** | **1,496.9 mW (83.1%)** | **237.6 mW (85.4%)** | **2,050.0 mW (41.4%)** |
-| Western Sydney (16.8 min BG) | E7 Zero-Shot (uncalibrated) | 89.1% | 7,756.8 mW (12.4%) | 1,450.3 mW (10.8%) | 3,315.8 mW (5.2%) |
-| Western Sydney (16.8 min BG) | **E7 BG-Recal (Tgt 35%)** | **20.0%** | **2,053.9 mW (76.8%)** | **341.2 mW (79.0%)** | **2,158.2 mW (38.3%)** |
-| ITU-ARIS* (8.3 min single-session) | **E8 BG-Recal 1s (Tgt 35%)** | **31.3%** | **3,010.3 mW (66.0%)** | **530.7 mW (67.4%)** | **2,355.9 mW (32.6%)** |
+| Held-Out Test Corpus | Method | Target FPR | **UAV TPR** | **Actual BG FPR** | TRIDENT Original<br>Sensor-Only (Saving) | ADALM-PLUTO Edge<br>Sensor-Only (Saving) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| TRIDENT (In-Domain, 19.7 min BG) | In-Domain Bud ≤ 35% | 35% | **96.8%** | 31.3% | 3,087.7 mW (65.1%) | 558.8 mW (65.6%) |
+| 16-Channel (Disjoint 54.3 min Test BG) | E2 Zero-Shot (TRIDENT $\theta_a$) | 35% | 98.8% | 93.9% | 8,147.3 mW (8.0%) | 1,525.9 mW (6.2%) |
+| 16-Channel (Disjoint 54.3 min Test BG) | BG-Recal (no UAV samples) | 35% | **26.1%** | 46.9% | 4,199.0 mW (52.6%) | 745.5 mW (54.1%) |
+| 16-Channel (Disjoint 54.3 min Test BG) | **UDA AST Re-Distill** | **35%** | **79.7%** | 53.7% | 4,858.5 mW (45.2%) | 890.8 mW (45.2%) |
+| 16-Channel (Disjoint 54.3 min Test BG) | BG-Recal (no UAV samples) | 10% | **3.1%** | 11.3% | 1,274.0 mW (85.6%) | 178.5 mW (89.0%) |
+| 16-Channel (Disjoint 54.3 min Test BG) | **UDA AST Re-Distill** | **10%** | **48.9%** | 12.9% | **1,495.5 mW (83.1%)** | **237.4 mW (85.4%)** |
+| Western Sydney (6.7 min Test BG) | E7 Zero-Shot (TRIDENT $\theta_a$) | 35% | 96.3% | 92.5% | 8,031.5 mW (9.3%) | 1,502.8 mW (7.6%) |
+| Western Sydney (6.7 min Test BG) | BG-Recal (no UAV samples) | 35% | **41.0%** | 20.0% | 2,053.9 mW (76.8%) | 341.2 mW (79.0%) |
+| Western Sydney (6.7 min Test BG) | **UDA AST Re-Distill** | **35%** | **79.1%** | 55.0% | 4,963.9 mW (44.0%) | 910.7 mW (44.0%) |
+| Western Sydney (6.7 min Test BG) | BG-Recal (no UAV samples) | 10% | **29.1%** | 17.5% | 1,826.4 mW (79.4%) | 293.4 mW (82.0%) |
+| Western Sydney (6.7 min Test BG) | **UDA AST Re-Distill** | **10%** | **53.0%** | 27.5% | 2,685.6 mW (69.7%) | 466.1 mW (71.3%) |
+| ITU-ARIS* (1-s, Single-Session Test BG) | E8 Zero-Shot 1s (TRIDENT $\theta_a$) | 35% | 100.0% | 97.3% | 8,429.8 mW (4.8%) | 1,580.3 mW (2.8%) |
+| ITU-ARIS* (1-s, Single-Session Test BG) | BG-Recal 1s (no UAV samples) | 35% | **62.5%** | 31.3% | 3,015.6 mW (66.0%) | 532.6 mW (67.2%) |
+| ITU-ARIS* (1-s, Single-Session Test BG) | **UDA AST Re-Distill 1s** | **35%** | **82.8%** | 36.0% | 3,436.1 mW (61.2%) | 620.3 mW (61.9%) |
+| ITU-ARIS* (1-s, Single-Session Test BG) | BG-Recal 1s (no UAV samples) | 10% | **37.7%** | 6.7% | 969.1 mW (89.1%) | 132.8 mW (91.8%) |
+| ITU-ARIS* (1-s, Single-Session Test BG) | **UDA AST Re-Distill 1s** | **10%** | **62.6%** | 11.3% | **1,399.4 mW (84.2%)** | **224.0 mW (86.2%)** |
