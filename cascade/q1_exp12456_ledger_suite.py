@@ -349,36 +349,38 @@ def run_exp4_low_fpr_reliability(base_df, g_kd, pass_a):
     print("\n--- Per-Background-Session False Alarms (Strict OOF @ 1% Target, 15 BG Sessions) ---")
     print(df_sess[["bg_session", "n_clips", "dur_min", "AO-Tri_fa_cs", "T1_fa_cs", "T4 (gamma=1.0)_fa_cs", "T5-Conflict (RF<=3%)_fa_cs"]].to_string(index=False))
 
-    # Plot Exp 4: (a) EffRec vs Target FPR, (b) Per-session FA bar chart
-    fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.9), dpi=300)
+    # Plot Exp 4: (a) EffRec vs Target FPR (evenly spaced categorical x-axis), (b) All 15 BG sessions sorted by total FA
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.0), dpi=300)
     fprs = [0.5, 1.0, 2.0, 5.0]
+    x_pos = np.arange(len(fprs))
     for m, col, mk in [("AO-Tri", "#d62728", "X"), ("T4 (gamma=1.0)", "#ff7f0e", "^"),
                        ("T5-Conflict (RF<=3%)", "#2ca02c", "s"), ("T1", "#1f77b4", "o")]:
-        sub = df_op[df_op["method"] == m]
-        axes[0].plot(fprs, sub["or_eff"], f"-{mk}", color=col, lw=2.0, markersize=7, label=f"{m} (Oracle)")
-        axes[0].plot(fprs, sub["st_eff"], f"--{mk}", color=col, lw=1.3, markersize=5.5, alpha=0.7, label=f"{m} (Strict OOF)")
-    axes[0].set_xscale("log")
-    axes[0].set_xticks(fprs); axes[0].set_xticklabels(["0.5%", "1%", "2%", "5%"])
-    axes[0].set_xlabel("Target Operating FPR (Log Scale)", fontsize=9.5)
+        sub = df_op[df_op["method"] == m].sort_values("target_fpr_pct")
+        axes[0].plot(x_pos, sub["or_eff"].values, f"-{mk}", color=col, lw=2.0, markersize=7, label=f"{m} (Oracle)")
+        axes[0].plot(x_pos, sub["st_eff"].values, f"--{mk}", color=col, lw=1.3, markersize=5.5, alpha=0.7, label=f"{m} (Strict OOF)")
+    axes[0].set_xticks(x_pos); axes[0].set_xticklabels(["0.5%", "1%", "2%", "5%"], fontsize=9.5)
+    axes[0].set_xlabel("Target Operating FPR", fontsize=9.5)
     axes[0].set_ylabel("80/20 Effective Recall (%)", fontsize=9.5)
     axes[0].set_title("(a) Multi-FPR Operating Curve (0.5%–5%)", fontsize=10.2, fontweight="bold")
     axes[0].grid(True, linestyle=":", alpha=0.5)
     axes[0].legend(fontsize=7.3, ncol=2, loc="lower right")
 
-    # Panel (b): top 10 BG sessions by FA count
-    top_s = df_sess.head(10)
-    idx_x = np.arange(len(top_s))
+    # Panel (b): ALL 15 BG sessions sorted by total FA across all 4 methods
+    df_sess["total_fa_4m"] = (df_sess["AO-Tri_fa_cs"] + df_sess["T4 (gamma=1.0)_fa_cs"]
+                              + df_sess["T5-Conflict (RF<=3%)_fa_cs"] + df_sess["T1_fa_cs"])
+    df_sess_s = df_sess.sort_values(["total_fa_4m", "AO-Tri_fa_cs"], ascending=[False, False]).reset_index(drop=True)
+    idx_x = np.arange(len(df_sess_s))
     w = 0.20
-    axes[1].bar(idx_x - 1.5*w, top_s["AO-Tri_fa_cs"], w, color="#d62728", label="AO-Tri")
-    axes[1].bar(idx_x - 0.5*w, top_s["T4 (gamma=1.0)_fa_cs"], w, color="#ff7f0e", label="T4 (γ=1)")
-    axes[1].bar(idx_x + 0.5*w, top_s["T5-Conflict (RF<=3%)_fa_cs"], w, color="#2ca02c", label="T5-Conflict")
-    axes[1].bar(idx_x + 1.5*w, top_s["T1_fa_cs"], w, color="#1f77b4", label="T1")
+    axes[1].bar(idx_x - 1.5*w, df_sess_s["AO-Tri_fa_cs"], w, color="#d62728", label=f"AO-Tri (tot={int(df_sess_s['AO-Tri_fa_cs'].sum())})")
+    axes[1].bar(idx_x - 0.5*w, df_sess_s["T4 (gamma=1.0)_fa_cs"], w, color="#ff7f0e", label=f"T4 γ=1 (tot={int(df_sess_s['T4 (gamma=1.0)_fa_cs'].sum())})")
+    axes[1].bar(idx_x + 0.5*w, df_sess_s["T5-Conflict (RF<=3%)_fa_cs"], w, color="#2ca02c", label=f"T5-Conflict (tot={int(df_sess_s['T5-Conflict (RF<=3%)_fa_cs'].sum())})")
+    axes[1].bar(idx_x + 1.5*w, df_sess_s["T1_fa_cs"], w, color="#1f77b4", label=f"T1 (tot={int(df_sess_s['T1_fa_cs'].sum())})")
     axes[1].set_xticks(idx_x)
-    axes[1].set_xticklabels([s[:14] for s in top_s["bg_session"]], rotation=35, ha="right", fontsize=7.8)
+    axes[1].set_xticklabels([s.replace("Background_", "BG_") for s in df_sess_s["bg_session"]], rotation=40, ha="right", fontsize=8.0)
     axes[1].set_ylabel("False Alarms (Clip-Seeds, Strict OOF @ 1%)", fontsize=9.2)
-    axes[1].set_title("(b) False-Alarm Concentration Across Top-10 BG Sessions", fontsize=10.2, fontweight="bold")
+    axes[1].set_title("(b) False Alarms Across All 15 BG Sessions (Sorted by Total)", fontsize=10.2, fontweight="bold")
     axes[1].grid(True, axis="y", linestyle=":", alpha=0.5)
-    axes[1].legend(fontsize=8.0)
+    axes[1].legend(fontsize=7.8, loc="upper right")
     plt.tight_layout()
     p_fig = save_fig(fig, "q1_exp4_low_fpr_reliability_and_sessions.png")
     print(f"✅ Saved Exp 4 CSVs & {p_fig}")
