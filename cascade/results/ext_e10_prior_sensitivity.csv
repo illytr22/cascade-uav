@@ -1,11 +1,11 @@
-dataset,method,uav_tpr_pct,bg_fpr_pct,trid_sav_p1pct,trid_mw_p1pct,trid_sav_p5pct,trid_mw_p5pct,trid_sav_p20pct,trid_mw_p20pct
-"TRIDENT (In-Domain, 19.7 min BG)",In-Domain Bud<=35%,96.82,31.32,65.8,3029.3,65.1,3087.7,62.7,3306.7
-16-Channel (Out-of-Sample 54.3 min Test BG),E2 Zero-Shot (TRIDENT th35),98.84,93.87,6.3,8298.7,8.0,8147.7,14.4,7581.3
-16-Channel (Out-of-Sample 54.3 min Test BG),BG-Recal (No UAV samples),26.12,46.93,51.3,4314.0,52.6,4198.8,57.5,3766.8
-16-Channel (Out-of-Sample 54.3 min Test BG),UDA AST Re-Distill,79.67,53.68,44.6,4905.4,45.2,4858.4,47.1,4682.5
-Western Sydney (Out-of-Sample 6.7 min Test BG),E7 Zero-Shot (TRIDENT th35),96.27,92.5,7.6,8182.2,9.3,8031.5,15.7,7466.1
-Western Sydney (Out-of-Sample 6.7 min Test BG),BG-Recal (No UAV samples),41.04,20.0,76.8,2052.1,76.8,2053.9,76.7,2060.9
-Western Sydney (Out-of-Sample 6.7 min Test BG),UDA AST Re-Distill,79.1,55.0,43.4,5016.3,44.0,4963.9,46.2,4767.5
-"ITU-ARIS* (1-s, Single-Session Test BG)",E8 Zero-Shot 1s (TRIDENT th35),100.0,97.33,3.0,8590.6,4.8,8429.8,11.6,7826.7
-"ITU-ARIS* (1-s, Single-Session Test BG)",BG-Recal 1s (No UAV samples),62.46,31.33,66.0,3015.5,66.0,3015.3,66.0,3014.6
-"ITU-ARIS* (1-s, Single-Session Test BG)",UDA AST Re-Distill 1s,82.79,36.0,61.4,3417.5,61.2,3436.1,60.4,3505.7
+dataset,method,uav_tpr_pct,bg_fpr_pct,trid_sav_p1pct,trid_mw_p1pct,trid_sav_p5pct,trid_mw_p5pct,trid_sav_p20pct,trid_mw_p20pct,trid_mcu_mw_p1pct,trid_mcu_sav_p1pct,trid_mcu_mw_p5pct,trid_mcu_sav_p5pct,trid_mcu_mw_p20pct,trid_mcu_sav_p20pct
+"TRIDENT (In-Domain, 19.7 min BG)",In-Domain Bud<=35%,96.82,31.32,65.8,3029.3,65.1,3087.7,62.7,3306.7,3079.3,65.2,3137.7,64.6,3356.7,62.1
+16-Channel (Out-of-Sample 54.3 min Test BG),E2 Zero-Shot (TRIDENT th35),98.84,93.87,6.3,8298.7,8.0,8147.7,14.4,7581.3,8348.7,5.7,8197.7,7.5,7631.3,13.8
+16-Channel (Out-of-Sample 54.3 min Test BG),BG-Recal (No UAV samples),26.12,46.93,51.3,4314.0,52.6,4198.8,57.5,3766.8,4364.0,50.7,4248.8,52.0,3816.8,56.9
+16-Channel (Out-of-Sample 54.3 min Test BG),UDA AST Re-Distill,79.67,53.68,44.6,4905.4,45.2,4858.4,47.1,4682.5,4955.4,44.1,4908.4,44.6,4732.5,46.6
+Western Sydney (Out-of-Sample 6.7 min Test BG),E7 Zero-Shot (TRIDENT th35),96.27,92.5,7.6,8182.2,9.3,8031.5,15.7,7466.1,8232.2,7.1,8081.5,8.8,7516.1,15.1
+Western Sydney (Out-of-Sample 6.7 min Test BG),BG-Recal (No UAV samples),41.04,20.0,76.8,2052.1,76.8,2053.9,76.7,2060.9,2102.1,76.3,2103.9,76.2,2110.9,76.2
+Western Sydney (Out-of-Sample 6.7 min Test BG),UDA AST Re-Distill,79.1,55.0,43.4,5016.3,44.0,4963.9,46.2,4767.5,5066.3,42.8,5013.9,43.4,4817.5,45.6
+"ITU-ARIS* (1-s, Single-Session Test BG)",E8 Zero-Shot 1s (TRIDENT th35),100.0,97.33,3.0,8590.6,4.8,8429.8,11.6,7826.7,8640.6,2.5,8479.8,4.3,7876.7,11.1
+"ITU-ARIS* (1-s, Single-Session Test BG)",BG-Recal 1s (No UAV samples),62.46,31.33,66.0,3015.5,66.0,3015.3,66.0,3014.6,3065.5,65.4,3065.3,65.4,3064.6,65.4
+"ITU-ARIS* (1-s, Single-Session Test BG)",UDA AST Re-Distill 1s,82.79,36.0,61.4,3417.5,61.2,3436.1,60.4,3505.7,3467.5,60.9,3486.1,60.6,3555.7,59.9
