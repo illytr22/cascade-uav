@@ -19,6 +19,9 @@ import torch
 import torch.nn as nn
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(current_dir)
@@ -87,9 +90,11 @@ def eval_partition_predictions(df_p, split_name):
     pfn = df_p["p_full_norm"].values
     pfs = df_p["p_full_silent"].values
     pass_a = df_p["pass_a"].values.astype(bool)
+    pass_lr = df_p["pass_lr"].values.astype(bool)
     g_kd = df_p["g_kd"].values
 
     fast_n = pass_a & (prf >= 0.85)
+    fast_lr = pass_lr & (prf >= 0.85)
     # OOF-calibrated tau_conflict (BG_RF <= 3%) strictly on training folds
     rf_c = np.zeros(len(df_p), dtype=bool)
     for sd in [42, 1024, 2026]:
@@ -113,6 +118,8 @@ def eval_partition_predictions(df_p, split_name):
                                  pass_a.astype(float), pass_a.astype(float), (pass_a & (~fast_n)).astype(float), pass_a.astype(float), True),
         "T4 (gamma=1.0)": (np.where(~pass_a, 0.0, np.where(fast_n, prf, pfn)), np.where(~pass_a, 0.0, pfs),
                            pass_a.astype(float), pass_a.astype(float), (pass_a & (~fast_n)).astype(float), pass_a.astype(float), True),
+        "T4_LogReg (gamma=1.0)": (np.where(~pass_lr, 0.0, np.where(fast_lr, prf, pfn)), np.where(~pass_lr, 0.0, pfs),
+                                  pass_lr.astype(float), pass_lr.astype(float), (pass_lr & (~fast_lr)).astype(float), pass_lr.astype(float), True),
         "T5-Conflict (RF<=3%)": (np.where(~pass_a, 0.0, np.where(rf_c, np.maximum(pac, pfn), pac)),
                                  np.where(~pass_a, 0.0, np.where(rf_c, np.maximum(pac, pfs), pac)),
                                  rf_c.astype(float), rf_c.astype(float), pass_a.astype(float), pass_a.astype(float), True),
@@ -162,8 +169,9 @@ def eval_partition_predictions(df_p, split_name):
                    ("T5-Conflict (RF<=3%)", "T4 (gamma=1.0)"),
                    ("T5-Conflict (RF<=3%)", "T4 (gamma=0.65/1.35)"),
                    ("T4 (gamma=1.0)", "T4 (gamma=0.65/1.35)"),
+                   ("T4 (gamma=1.0)", "T4_LogReg (gamma=1.0)"),
                    ("T4 (gamma=1.0)", "AO-Tri"),
-                   ("T4 (gamma=0.65/1.35)", "AO-Tri")]:
+                   ("T5-Conflict (RF<=3%)", "AO-Tri")]:
         for reg, in_, is_ in [("Oracle@1%", 0, 1), ("Strict_OOF", 2, 3)]:
             b = session_boot_diff(sessions_pos, preds[mA][in_][pos], preds[mA][is_][pos], preds[mB][in_][pos], preds[mB][is_][pos])
             boot.append({
@@ -190,15 +198,27 @@ def main():
     def_df = df_led[df_led["method"] == "T4"].sort_values(["seed", "fold", "sample_idx"]).reset_index(drop=True)
     ckpt = joblib.load(os.path.join(current_dir, "checkpoints", "kd_896d_gbdt_5fold.joblib"))
     sgkf_def = StratifiedGroupKFold(n_splits=5)
-    pa_map, g_map = {}, {}
-    for fi, (_, vai) in enumerate(sgkf_def.split(np.arange(len(all_samples)), y_all, groups_all)):
+    pa_map, g_map, plr_map = {}, {}, {}
+    for fi, (tri, vai) in enumerate(sgkf_def.split(np.arange(len(all_samples)), y_all, groups_all)):
         fk = ckpt["folds"][f"fold_{fi+1}"]
         sc = np.clip(fk["model"].predict(X_896_10s[vai]), 0.0, 1.0)
         th = float(fk["thresholds"]["budget_35"])
-        for i_s, sv in zip(vai, sc):
-            g_map[int(i_s)] = float(sv); pa_map[int(i_s)] = bool(sv >= th)
+        # 896D-LogReg gate strictly OOF on tri
+        inner = StratifiedGroupKFold(n_splits=4)
+        oof_lr = np.zeros(len(tri))
+        for itr, iva in inner.split(tri, y_all[tri], groups_all[tri]):
+            c = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=42))
+            c.fit(X_896_10s[tri][itr], y_all[tri][itr])
+            oof_lr[iva] = c.predict_proba(X_896_10s[tri][iva])[:, 1]
+        th_lr = calibrate_th_from_oof(y_all[tri], oof_lr, 0.35)
+        clf_lr = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=42))
+        clf_lr.fit(X_896_10s[tri], y_all[tri])
+        sc_lr = clf_lr.predict_proba(X_896_10s[vai])[:, 1]
+        for i_s, sv, slr in zip(vai, sc, sc_lr):
+            g_map[int(i_s)] = float(sv); pa_map[int(i_s)] = bool(sv >= th); plr_map[int(i_s)] = bool(slr >= th_lr)
     def_df["g_kd"] = [g_map[int(i)] for i in def_df["sample_idx"].values]
     def_df["pass_a"] = [pa_map[int(i)] for i in def_df["sample_idx"].values]
+    def_df["pass_lr"] = [plr_map[int(i)] for i in def_df["sample_idx"].values]
 
     all_rows, all_boot = eval_partition_predictions(def_df, "Default (Canonical Ledger)")
 
@@ -230,6 +250,17 @@ def main():
                 reg.fit(X_896_10s[tr_i], sy_tr)
                 g_va = np.clip(reg.predict(X_896_10s[va_i]), 0.0, 1.0)
                 pa_va = (g_va >= th_kd)
+
+                # Train 896D-LogReg gate strictly on tr_i
+                oof_lr = np.zeros(len(tr_i))
+                for itr, iva in inner.split(tr_i, y_all[tr_i], groups_all[tr_i]):
+                    c = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=sd))
+                    c.fit(X_896_10s[tr_i][itr], y_all[tr_i][itr])
+                    oof_lr[iva] = c.predict_proba(X_896_10s[tr_i][iva])[:, 1]
+                th_lr = calibrate_th_from_oof(y_all[tr_i], oof_lr, 0.35)
+                clf_lr = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=sd))
+                clf_lr.fit(X_896_10s[tr_i], y_all[tr_i])
+                plr_va = (clf_lr.predict_proba(X_896_10s[va_i])[:, 1] >= th_lr)
 
                 # Train UnifiedBenchmarkModel(64)
                 torch.manual_seed(sd + f_idx); np.random.seed(sd + f_idx)
@@ -281,7 +312,7 @@ def main():
                         "p_vis_roi": float(pvis[k_i]), "p_rf_norm": float(prf[k_i]),
                         "p_ac": float(pac[k_i]), "p_full_norm": float(pfn[k_i]),
                         "p_full_silent": float(pfs[k_i]), "g_kd": float(g_va[k_i]),
-                        "pass_a": bool(pa_va[k_i]),
+                        "pass_a": bool(pa_va[k_i]), "pass_lr": bool(plr_va[k_i]),
                     })
         sp_df = pd.DataFrame(rec_list)
         r_sp, b_sp = eval_partition_predictions(sp_df, sp_name)
@@ -301,7 +332,7 @@ def main():
     print(res_df[["split", "method", "bg_rf_pct", "or_norm", "or_sil", "or_eff", "st_eff", "st_fpr", "profA_mw", "profB_pluto_mw"]].to_string(index=False))
 
     print("\n--- 4-Partition Mean ± Std ---")
-    for m in ["AO-Tri", "T1", "T4 (gamma=0.65/1.35)", "T4 (gamma=1.0)", "T5-Conflict (RF<=3%)"]:
+    for m in ["AO-Tri", "T1", "T4 (gamma=0.65/1.35)", "T4 (gamma=1.0)", "T4_LogReg (gamma=1.0)", "T5-Conflict (RF<=3%)"]:
         sub = res_df[res_df["method"] == m]
         print(f"  {m:22s}: BG_RF={sub['bg_rf_pct'].mean():5.1f}±{sub['bg_rf_pct'].std():3.1f}% | "
               f"Or_Eff={sub['or_eff'].mean():5.2f}±{sub['or_eff'].std():4.2f}% (N={sub['or_norm'].mean():5.2f}/S={sub['or_sil'].mean():5.2f}) | "

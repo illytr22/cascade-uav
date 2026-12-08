@@ -81,7 +81,7 @@
 | **Periodic $T=3\text{ s}$ (33.3% DC)** | 1 s / 3 s | `1.00 s` `[(T-1)/2]` | `0.37 s` (USRP) / `0.14 s` (Cam) | Multi-sec Pluto cold-boot *(TBD E2)* | `~1.4 s` (`L=1 s` recall drops to `32.3%`) |
 | **Periodic $T=5\text{ s}$ (20.0% DC)** | 1 s / 5 s | `2.00 s` `[(T-1)/2]` | `0.37 s` (USRP) | Multi-sec Pluto cold-boot *(TBD E2)* | `~2.4 s` (`L=1 s` recall drops to `19.2%`) |
 | **Event-Driven 10-s Gate (Sliding Hop $H=1\text{ s}$)** | 10 s / 1 s | `0.50 s` steady hop (up to **`10.0 s`** full fill on abrupt entry) | `T1`: `0.14 s` \| `T4`: `0.37 s` (fast) / `0.51 s` \| `T5`: `0.14 s` (typ) / `0.51 s` (conflict) | `T1`: `~0.14 s` \| `T4/T5` conflict: `+Pluto cold-boot` *(TBD E2)* | `0.64–1.01 s` (steady hop); up to `10.5 s` (full 10-s fill) |
-| **Event-Driven 1-s Matched Gate (`kd_gbdt_1s_model.c`, Bud<=35%)** | 1 s / 1 s | `0.50 s` avg (`1.0 s` full fill) | `T1`: `0.14 s` \| `T4`: `0.37 s` / `0.51 s` | `T1`: `~0.14 s` \| `T4/T5`: `+Pluto cold-boot` *(TBD E2)* | **`0.64–1.51 s`** (`T4`: Prof A+MCU **`2,669.3 mW [69.9%]`**, Pluto+MCU **`531.3 mW [67.3%]`**, HackRF+MCU **`830.4 mW [68.4%]`**; `T5-Conflict`: Pluto+MCU **`156.4 mW [90.4%]`**; `T1`: **`88.3 mW [94.6%]`**) |
+| **Event-Driven 1-s Matched Gate (10-Slice `kd_gbdt_1s_model.c`, Bud<=35%)** | 1 s / 1 s | `0.50 s` avg (`1.0 s` full fill) | `T1`: `0.14 s` \| `T4`: `0.37 s` / `0.51 s` | `T1`: `~0.14 s` \| `T4/T5`: `+Pluto cold-boot` *(TBD E2)* | **`0.64–1.51 s`** (`T1`: **`87.38%`**, Pluto+MCU **`99.9 mW [93.9%]`**; **`T5-Conflict`**: **`87.65%`** [`N=87.78/S=87.13`, `BG_RF=4.0%`], Pluto+MCU **`166.4 mW [89.8%]`**, ProfA+MCU `2,862.7 mW [67.7%]`; `T4`: **`90.39%`** [`N=92.39/S=82.39`], Pluto+MCU **`681.0 mW [58.1%]`**, HackRF+MCU `1,072.9 mW [59.1%]`, ProfA+MCU `3,409.8 mW [61.5%]`) |
 
 ---
 
@@ -120,20 +120,20 @@
 
 ---
 
-## 4. Cross-Partition Robustness Across 4 Independent Session Splits (`AO-Tri`, `T1`, `T4 [γ=0.65/1.35 vs γ=1.0]`, `T5-Conflict`)
+## 4. Cross-Partition Robustness Across 4 Independent Session Splits (Single Unified Ledger: `AO-Tri`, `T1`, `T4_KD`, `T4_LogReg`, `T5-Conflict`)
 
 > Data: [p1_shuffled_splits_t5_gamma1.csv](./p1_shuffled_splits_t5_gamma1.csv) | [p1_shuffled_splits_t5_bootstrap_ci.csv](./p1_shuffled_splits_t5_bootstrap_ci.csv)  
-> *Single-Ledger Control*: `Default` is read directly from locked `spark_master_ledger.csv`, and `Shuffled A/B/C` evaluate all 5 methods on the **exact same trained model predictions** (exact `step0` loss incl. `l_gmu`), eliminating cross-run GPU variance.
+> *Single-Ledger Control*: `Default` is read directly from locked `spark_master_ledger.csv`, and `Shuffled A/B/C` evaluate all 6 methods on the **exact same trained model predictions** (exact `step0` loss incl. `l_gmu`), so every recall, power, and `Δ` gap below comes from one unified ledger.
 
-| Partition (3 Seeds x 5 Folds) | `AO-Tri` Or / OOF (FPR) | `T1` Or / OOF (FPR, Pluto) | `T4 (γ=0.65/1.35)` Or / OOF (FPR) | `T4 (γ=1.0)` Or / OOF (FPR, Pluto) | **`T5-Conflict (RF<=3%)`** BG_RF / Or / OOF (FPR, Pluto) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Default (Canonical Ledger)** | 96.56 / 89.18% (4.52%) | 93.92 / 90.15% (2.82%, 94 mW) | 95.05 / 89.27% (3.11%) | 95.14 / 90.15% (3.11%, 608 mW) | **4.52%** / 94.76 / **90.99%** (3.11%, **171 mW**) |
-| **Shuffled A (`seed=101`)** | 98.45 / 90.48% (8.19%) | 96.23 / 92.03% (3.11%, 82 mW) | 95.39 / 91.78% (2.54%) | 95.39 / 92.62% (2.54%, 451 mW) | **4.24%** / 96.23 / **92.03%** (2.82%, **149 mW**) |
-| **Shuffled B (`seed=202`)** | 98.28 / 89.60% (11.02%) | 94.34 / 86.16% (5.65%, 95 mW) | 90.57 / 74.34% (3.39%) | 90.10 / 73.54% (3.39%, 619 mW) | **4.24%** / 94.47 / **86.50%** (5.65%, **160 mW**) |
-| **Shuffled C (`seed=303`)** | 96.02 / 89.98% (7.63%) | 90.78 / 87.63% (3.11%, 98 mW) | 92.62 / 82.68% (2.82%) | 92.70 / 82.26% (2.82%, 658 mW) | **5.08%** / 90.52 / **87.80%** (3.11%, **177 mW**) |
-| **4-Partition Mean ± Std** | **97.33±1.22 / 89.81±0.55%** | **93.82±2.26 / 88.99±2.61% (92 mW)** | **93.41±2.26 / 84.52±7.80%** | **93.33±2.47 / 84.64±8.62% (584 mW)** | **`4.5±0.4%`** / **94.00±2.44 / 89.33±2.61% (`164 mW`)** |
+| Partition (3 Seeds x 5 Folds) | `AO-Tri` Or / OOF (FPR) | `T1` Or / OOF (Pluto+MCU) | `T4_KD (γ=0.65/1.35)` Or / OOF | `T4_KD (γ=1.0)` Or / OOF (Pluto+MCU) | `T4_LogReg (γ=1.0)` Or / OOF (Pluto+MCU) | **`T5-Conflict (RF<=3%)`** BG_RF / Or / OOF (Pluto+MCU) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Default (Canonical Ledger)** | 96.56 / 89.18% (4.52%) | 93.92 / 90.15% (94.2 mW) | 95.05 / 89.27% | 95.14 / 90.15% (607.7 mW) | 91.99 / 88.64% (513.8 mW) | **4.52%** / 94.76 / **90.99%** (**171.0 mW**) |
+| **Shuffled A (`seed=101`)** | 99.25 / 84.91% (9.89%) | 94.13 / 85.74% (82.1 mW) | 92.03 / 68.34% | 92.12 / 68.18% (449.9 mW) | 90.36 / 67.80% (475.1 mW) | **4.24%** / 94.13 / **86.46%** (**151.0 mW**) |
+| **Shuffled B (`seed=202`)** | 99.16 / 91.03% (7.34%) | 94.76 / 87.21% (95.1 mW) | 93.96 / 86.88% | 94.17 / 86.92% (618.0 mW) | 90.99 / 73.04% (512.9 mW) | **4.52%** / 94.76 / **87.21%** (**165.2 mW**) |
+| **Shuffled C (`seed=303`)** | 96.10 / 83.40% (5.93%) | 90.99 / 78.83% (98.2 mW) | 87.17 / 68.26% | 87.09 / 68.13% (655.9 mW) | 87.63 / 70.57% (749.8 mW) | **4.80%** / 91.15 / **79.20%** (**174.6 mW**) |
+| **4-Partition Mean ± Std** | **97.77±1.67 / 87.13±3.57%** | **93.45±1.68 / 85.48±4.80% (92.4 mW)** | **92.05±3.49 / 78.19±11.46%** | **92.13±3.59 / 78.34±11.84% (582.9 mW)** | **90.24±1.87 / 75.01±9.33% (562.9 mW)** | **`4.5±0.2%`** / **93.70±1.73 / 85.96±4.93% (`165.4 mW`)** |
 
-*(Key Findings: (1) **`gamma = 1.0` vs `gamma = 0.65/1.35` are statistically equivalent across all 4 splits** [4-split mean Oracle `93.33% vs 93.41%`, OOF `84.64% vs 84.52%`], confirming removing `gamma` does not create a strawman. (2) `T5-Conflict` maintains `BG_RF = 4.24–5.08%` and preserves Silent recall across all 4 splits while using `3.6x` less power than `T4`; note that `T4`'s lower Strict OOF recall on Shuffled B [`73.5–74.3%`] is accompanied by a lower actual FPR [`3.39%` vs `T1/T5`'s `5.65%`] due to RF fast-path background false triggers elevating `T4`'s OOF threshold.)*
+- **Unified 4-Split Differences (Oracle@1%, Same Ledger)**: `Δ(T5-Conflict − AO-Tri) = -4.07 ± 1.54 pp`; `Δ(T4_KD − AO-Tri) = -5.64 ± 3.25 pp`; `Δ(T4_KD − T4_LogReg) = +1.89 ± 1.75 pp`; `Δ(T4_KD γ=1.0 − γ=0.65/1.35) = +0.08 pp` Oracle / `+0.15 pp` OOF (identical).
 
 ---
 
