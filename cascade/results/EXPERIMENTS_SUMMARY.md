@@ -134,6 +134,7 @@
 | **4-Partition Mean ± Std** | **97.77±1.67 / 87.13±3.57%** | **93.45±1.68 / 85.48±4.80% (92.4 mW)** | **92.05±3.49 / 78.19±11.46%** | **92.13±3.59 / 78.34±11.84% (582.9 mW)** | **90.24±1.87 / 75.01±9.33% (562.9 mW)** | **`4.5±0.2%`** / **93.70±1.73 / 85.96±4.93% (`165.4 mW`)** |
 
 - **Unified 4-Split Differences (Oracle@1%, Same Ledger)**: `Δ(T5-Conflict − AO-Tri) = -4.07 ± 1.54 pp`; `Δ(T4_KD − AO-Tri) = -5.64 ± 3.25 pp`; `Δ(T4_KD − T4_LogReg) = +1.89 ± 1.75 pp`; `Δ(T4_KD γ=1.0 − γ=0.65/1.35) = +0.08 pp` Oracle / `+0.15 pp` OOF (identical).
+- **Frozen Ledger & Run-to-Run Sensitivity Note**: All 12 canonical paper tables are frozen with SHA-256 checksums in [FROZEN_PAPER_LEDGER_SHA256.txt](./FROZEN_PAPER_LEDGER_SHA256.txt) (`p1_shuffled_splits_t5_gamma1.csv`: `19667915b4257a6f03bf74a9159e00e68c581f03e5a3a5f72f89c80437823456`). Because each 4-fold training set has only ~95 background clips, the 99th-percentile Strict OOF threshold is governed by the single highest background score; in `T4`, if GPU training variance pushes even one background clip across the RF fast-path boundary (`p_rf >= 0.85`), `tau_st` jumps sharply (causing large `T4` OOF variance `±11.8%`), whereas `T1` and `T5-Conflict` avoid RF fast-path jumps and remain far more stable (`±4.8–4.9%`). All reported numbers per partition are drawn strictly from this single frozen ledger.
 
 ---
 
