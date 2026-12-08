@@ -234,10 +234,9 @@ def compute_method_outputs(method, pa, pr_n, pc_n, pac_n, par_n, pfull_n, pgmu_n
         lat_s = np.where(rf_ok_s, C["T_serial_t2_ms"], C["T_audio_ms"] + C["T_wake_rf_ms"] + C["T_inf_rf_ms"])
 
     elif method == "T3":
-        gamma_n = np.where(pr_n >= 0.50, 0.65, 1.35)
-        gamma_s = np.where(pr_s >= 0.50, 0.65, 1.35)
-        sc_n = np.where(pass_a, np.power(np.clip(pfull_n, 0.0, 1.0), gamma_n), 0.0)
-        sc_s = np.where(pass_a, np.power(np.clip(pfull_s, 0.0, 1.0), gamma_s), 0.0)
+        # Canonical gamma = 1.0 (no heuristic exponent mapping)
+        sc_n = np.where(pass_a, np.clip(pfull_n, 0.0, 1.0), 0.0)
+        sc_s = np.where(pass_a, np.clip(pfull_s, 0.0, 1.0), 0.0)
         path_n = np.where(~pass_a, "Sleep_Audio_Reject", np.where(pr_n >= 0.50, "T3_RF_Pos_Optical", "T3_Silent_Optical"))
         path_s = np.where(~pass_a, "Sleep_Audio_Reject", np.where(pr_s >= 0.50, "T3_RF_Pos_Optical", "T3_Silent_Optical"))
         pw_n = C["P_audio_mw"] + np.where(pass_a, C["P_rf_mw"] + C["P_cam_mw"], 0.0)
@@ -248,10 +247,9 @@ def compute_method_outputs(method, pa, pr_n, pc_n, pac_n, par_n, pfull_n, pgmu_n
     elif method == "T4":
         fast_n = pass_a & (pr_n >= 0.85)
         fast_s = pass_a & (pr_s >= 0.85)
-        gamma_n = np.where(pr_n >= 0.50, 0.65, 1.35)
-        gamma_s = np.where(pr_s >= 0.50, 0.65, 1.35)
-        cond_n = np.power(np.clip(pfull_n, 0.0, 1.0), gamma_n)
-        cond_s = np.power(np.clip(pfull_s, 0.0, 1.0), gamma_s)
+        # Canonical gamma = 1.0 (no heuristic exponent mapping)
+        cond_n = np.clip(pfull_n, 0.0, 1.0)
+        cond_s = np.clip(pfull_s, 0.0, 1.0)
         sc_n = np.where(~pass_a, 0.0, np.where(fast_n, pr_n, cond_n))
         sc_s = np.where(~pass_a, 0.0, np.where(fast_s, pr_s, cond_s))
 
