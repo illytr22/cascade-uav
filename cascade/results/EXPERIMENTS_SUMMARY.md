@@ -251,3 +251,63 @@
 
 - **Why Strict OOF FPR Is Strictly Invariant Across All `gamma` (`3.11%` KD-GBDT, `2.26%` AST)**: Under `AST`, `333/354` (94.1%) background clip-seeds are rejected at Stage 1; of `21` reaching fusion, `20/21` have `p_rf < 0.50` and undergo the same strictly monotonic transform `p -> p^{gamma_lo}`, preserving rank order and quantile equivariance (`quantile(p^gamma) = quantile(p)^gamma`), while the lone clip with `p_rf >= 0.50` (`p_full = 0.7834`) stays above threshold for all `gamma`. Under `KD-GBDT`, `243/354` (68.6%) are rejected at Stage 1; of `111` reaching fusion, `98/111` have `p_rf < 0.50`, `5/111` take the RF fast-path (`p_rf >= 0.85`), and the `8/111` with `0.50 <= p_rf < 0.85` are bimodal (`p_full < 0.085` or `>= 0.783`) and never cross the threshold.
 - **Archived `T4'` Ablation**: The earlier `T4'` ablation (`RF fast-path + p_ac`, no `gamma`) is superseded by canonical `T4 (gamma = 1.0)` and `T5-Conflict`; its raw CSVs (`p1_t4prime_shuffled_validation.csv`) remain archived in `cascade/results/` for reference only.
+
+
+---
+
+## 10. Q1 Revision Supplemental Experimental Suite (Experiments 1–7)
+
+> **Scripts**: [q1_exp12456_ledger_suite.py](../q1_exp12456_ledger_suite.py), [q1_exp2_exp3_gpu.py](../q1_exp2_exp3_gpu.py), [q1_exp7_combined_interference.py](../q1_exp7_combined_interference.py)  
+> All ledger-based ablations (Exp 1, 4, 5, 6) are strictly anchored to SHA-256 verified `spark_master_ledger.csv` (no retraining of frozen tables).
+
+### 10.1 Exp 1: `T5-Conflict` Decision-Rule Ablation
+> Data: [q1_exp1_t5_ablation.csv](./q1_exp1_t5_ablation.csv) | Figure: [q1_exp1_t5_ablation_pareto.png](./q1_exp1_t5_ablation_pareto.png)
+
+| Variant | Ablated Component | BG RF Wake | DR RF Wake | Oracle Eff (Sil) | Strict OOF Eff (Sil) | Profile B Pluto + MCU (Sav%) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `T1 (Audio->Cam)` | Base cascade (no RF) | 0.00% | 0.0% | 93.92% (93.92%) | 90.15% (90.15%) | **94.2 mW (94.2%)** |
+| **`T5` (Full Conflict, RF<=3%)** | Complete rule (Audio + Cam<0.5 + No-veto) | **4.52%** | **16.6%** | **94.76% (93.92%)** | **90.99% (90.15%)** | **171.0 mW (89.5%)** |
+| `T5-A` (No Audio Conf) | Remove `g >= tau_c` | **28.25%** | 19.5% | 94.93% (93.92%) | 90.99% (90.15%) | **511.4 mW (68.5%)** *(3.0x power)* |
+| `T5-B` (No Cam Disagree) | Remove `p_vis < 0.50` | 4.24% | **86.2%** | 94.76% (93.92%) | 90.99% (90.15%) | 219.2 mW (86.5%) *(5.2x DR RF wake)* |
+| `T5-C` (Allow RF Veto) | Replace `max(p_ac, p_full)` with `p_full` | 4.52% | 16.6% | 94.55% (93.71%) | 90.19% (**87.84%**) | 171.0 mW (89.5%) *(-2.31 pp OOF Sil)* |
+| `T4` (`γ=1.0`, Ref) | RF-first cascade | 31.36% | 96.9% | 95.14% (89.94%) | 90.15% (80.92%) | 607.7 mW (62.6%) |
+
+*Takeaway*: Every clause of `T5-Conflict` serves a distinct, verifiable role: removing Audio confidence (`T5-A`) inflates BG RF wake `6.3x` (`4.5% -> 28.3%`); removing Camera disagreement (`T5-B`) inflates drone RF wake `5.2x` (`16.6% -> 86.2%`) for `0.00 pp` recall gain; allowing RF veto (`T5-C`) degrades Strict OOF Silent recall by `-2.31 pp` for zero power saving.
+
+### 10.2 Exp 2: `T5-Conflict` Threshold Stability Across All 4 Partitions (`1%–15%`)
+> Data: [q1_exp2_t5_threshold_stability_4splits.csv](./q1_exp2_t5_threshold_stability_4splits.csv) | Figure: [q1_exp2_t5_threshold_stability_4splits.png](./q1_exp2_t5_threshold_stability_4splits.png)
+
+Across `RF_Tgt in {1%, 3%, 5%, 7%, 10%, 15%}` on all 4 partitions (`Default`, `Shuffled A/B/C`), **all 4 partitions share the same stable operating band (`Tgt = 1%–5%`, Actual `BG_RF = 1.7%–7.1%`)**: radio-silent recall remains flat (`93.92%` Default, `94.34–94.76%` A, `93.92%` B, `91.40%` C) while Profile B Pluto+MCU power stays `114–207 mW` (`87–93%` saving). Raising `RF_Tgt` above `7%` (`10%–15%`) yields `0.00 pp` additional recall on every split while roughly doubling power (`249–346 mW`).
+
+### 10.3 Exp 3: Visual Spatial Offset & ROI Strategy Ablation (4 Input Modes)
+> Data: [q1_exp3_visual_roi_ablation.csv](./q1_exp3_visual_roi_ablation.csv) | Figure: [q1_exp3_visual_roi_ablation.png](./q1_exp3_visual_roi_ablation.png)
+
+- `Full_Frame` (`96.7%` at 0% shift, inflated by TRIDENT's peripheral site shortcut) drops sharply (`-25.4 pp` to `71.2%`) under 20% clean blank-fill translation.
+- `Centre_Crop` (`[0.20, 0.80]`) drops `-20.0 pp` on Unimodal Cam (`87.6% -> 67.6%`), whereas **`T5-Conflict` holds `93.9% -> 90.2%` (`-3.7 pp`)** and `T4` holds `93.5% -> 91.5%` (`-2.0 pp`), demonstrating multi-modal rescue of off-axis visual loss.
+- Naïve peripheral pooling on a centre-trained CNN (`Multi_Region_5Crop`: `55.7%` Cam @ 0% shift; `Centre_Plus_Saliency`: `61.2%`) raises background max-scores and degrades 0%-shift sensitivity—confirming that fixing the 40% out-of-ROI limitation requires a dedicated multi-site object detector (e.g., YOLO/NanoDet) rather than post-hoc multi-crop pooling.
+
+### 10.4 Exp 4: Low-FPR Statistical Reliability (`0.5%–5%` FPR & 15-Session False-Alarm Breakdown)
+> Data: [q1_exp4a_fpr_operating_points.csv](./q1_exp4a_fpr_operating_points.csv) | [q1_exp4a_fpr_bootstrap_ci.csv](./q1_exp4a_fpr_bootstrap_ci.csv) | [q1_exp4b_bg_session_false_alarms.csv](./q1_exp4b_bg_session_false_alarms.csv) | Figure: [q1_exp4_low_fpr_reliability_and_sessions.png](./q1_exp4_low_fpr_reliability_and_sessions.png)
+
+- Across target FPRs `{0.5%, 1%, 2%, 5%}`, `T5-Conflict` preserves Silent-drone recall identically to `T1` at every operating point and achieves equal or higher Strict OOF Effective Recall than `T4` at `0.5%` (`89.81% vs 89.43%`), `1%` (`90.99% vs 90.15%`), and `5%` (`94.84% vs 94.47%`).
+- Per-session breakdown across all `15` background sessions (`q1_exp4b_bg_session_false_alarms.csv`) documents exact clip-seed FA counts and FA/hr per session, confirming false alarms are concentrated in a small subset of acoustically loud background sessions rather than uniformly distributed.
+
+### 10.5 Exp 5: Radio-Silent UAV Share Sensitivity (`0%–50%`) & Energy per Detected UAV (Model-Based)
+> Data: [q1_exp5_silent_share_sensitivity.csv](./q1_exp5_silent_share_sensitivity.csv) | Figure: [q1_exp5_silent_share_energy_per_uav.png](./q1_exp5_silent_share_energy_per_uav.png)  
+> *Note*: Model-based sensitivity analysis assuming $\pi = 5\%$ and 10-s windows (not a field measurement).
+
+- **Recall Crossover at `p_silent = 30%`**: `T5-Conflict` (`94.65%`) overtakes `T4` (`94.49%`) at `30%` silent share and overtakes `AO-Tri` (`94.44% vs 94.23%`) at `50%`.
+- **Energy per Detected UAV (Profile B Pluto+MCU)**: `AO-Tri` = `331–345 J`, `T4` = `126–131 J`, **`T5-Conflict` = `36.0–36.2 J`** (`3.5x` more efficient per detected target than `T4`), **`T1` = `20.1 J`**.
+
+### 10.6 Exp 6: Comprehensive Audio-Gate Synthesis (Accuracy, Latency, Compute + Sensor Power)
+> Data: [q1_exp6_audio_gate_synthesis.csv](./q1_exp6_audio_gate_synthesis.csv) | Figure: [q1_exp6_audio_gate_comprehensive_comparison.png](./q1_exp6_audio_gate_comprehensive_comparison.png)
+
+Jointly comparing all 6 gates shows why `KD-896D-GBDT` (`0.99 ms` CPU, `50 mW` MCU, `AUROC 0.9738`, `EffRec 95.14%`, total Profile B `T4 = 608 mW` / `T5 = 171 mW`) dominates the deployment trade-off: `AST` (`1,878 ms`, `4,508 mW` compute) totals `4,793 mW` (`2.9x` higher than `AO-Tri`!), while lighter linear/MLP/TinyCNN gates lose `3.2–4.8 pp` recall.
+
+### 10.7 Exp 7: Combined Environmental Interference (`4 x 4` Acoustic SNR x RF Interference Matrix)
+> Data: [q1_exp7_combined_noise_rf_matrix.csv](./q1_exp7_combined_noise_rf_matrix.csv) | Figure: [q1_exp7_combined_noise_rf_heatmap.png](./q1_exp7_combined_noise_rf_heatmap.png)
+
+- **`T1` (Audio->Cam)**: 100% immune to all RF interference even at `0 dB` acoustic noise (`FPR = 8.6%`, `154.4 mW` Pluto+MCU across Clean/Wi-Fi/Burst/FHSS).
+- **`T4-Fixed`**: Collapses under compound stress (`0 dB + Wi-Fi/Burst`: `82.4%` FPR, `1,293 mW`; `0 dB + FHSS`: `72.8%` FPR).
+- **`T4-Adaptive`**: Controls Wi-Fi (`13.3%`) and Burst (`26.7%`) at `0 dB`, but collapses on `0 dB + In-Band FHSS` (`65.0%` FPR, `1,315 mW`).
+- **`T5-Conflict`**: Cuts `0 dB + In-Band FHSS` FPR in half vs `T4-Adaptive` (`31.2% vs 65.0%`) at half the power (`738.8 vs 1,315.3 mW`), while honestly exposing a compound failure mode when `0 dB` acoustic noise forces `g_audio >= tau_conflict` open during simultaneous Wi-Fi/Burst (`42.0–42.9%` FPR), motivating either combining `T5-Conflict` with RF ambient-floor monitoring or falling back to `T1` in extreme dual-interference environments.
