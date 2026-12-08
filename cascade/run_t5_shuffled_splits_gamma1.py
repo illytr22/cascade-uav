@@ -104,9 +104,13 @@ def eval_partition_predictions(df_p, split_name):
 
     ones = np.ones(len(df_p), dtype=float)
     zeros = np.zeros(len(df_p), dtype=float)
+    gn = np.where(prf >= 0.50, 0.65, 1.35)
     methods = {
         "AO-Tri": (pfn, pfs, ones, ones, ones, ones, False),
         "T1": (np.where(pass_a, pac, 0.0), np.where(pass_a, pac, 0.0), zeros, zeros, pass_a.astype(float), pass_a.astype(float), True),
+        "T4 (gamma=0.65/1.35)": (np.where(~pass_a, 0.0, np.where(fast_n, prf, np.power(np.clip(pfn, 0, 1), gn))),
+                                 np.where(~pass_a, 0.0, np.power(np.clip(pfs, 0, 1), 1.35)),
+                                 pass_a.astype(float), pass_a.astype(float), (pass_a & (~fast_n)).astype(float), pass_a.astype(float), True),
         "T4 (gamma=1.0)": (np.where(~pass_a, 0.0, np.where(fast_n, prf, pfn)), np.where(~pass_a, 0.0, pfs),
                            pass_a.astype(float), pass_a.astype(float), (pass_a & (~fast_n)).astype(float), pass_a.astype(float), True),
         "T5-Conflict (RF<=3%)": (np.where(~pass_a, 0.0, np.where(rf_c, np.maximum(pac, pfn), pac)),
@@ -154,7 +158,12 @@ def eval_partition_predictions(df_p, split_name):
 
     # Bootstrap diffs on Oracle & Strict OOF
     boot = []
-    for mA, mB in [("T5-Conflict (RF<=3%)", "T1"), ("T5-Conflict (RF<=3%)", "T4 (gamma=1.0)"), ("T4 (gamma=1.0)", "AO-Tri"), ("T5-Conflict (RF<=3%)", "AO-Tri")]:
+    for mA, mB in [("T5-Conflict (RF<=3%)", "T1"),
+                   ("T5-Conflict (RF<=3%)", "T4 (gamma=1.0)"),
+                   ("T5-Conflict (RF<=3%)", "T4 (gamma=0.65/1.35)"),
+                   ("T4 (gamma=1.0)", "T4 (gamma=0.65/1.35)"),
+                   ("T4 (gamma=1.0)", "AO-Tri"),
+                   ("T4 (gamma=0.65/1.35)", "AO-Tri")]:
         for reg, in_, is_ in [("Oracle@1%", 0, 1), ("Strict_OOF", 2, 3)]:
             b = session_boot_diff(sessions_pos, preds[mA][in_][pos], preds[mA][is_][pos], preds[mB][in_][pos], preds[mB][is_][pos])
             boot.append({
@@ -246,14 +255,16 @@ def main():
                                 rf_f[sel] = r[bg[torch.randint(len(bg), (len(sel),), device=device)]]
                                 rep_m[sel] = True
                         out = model(a, r, c, rf_fusion=rf_f, replaced_mask=rep_m)
-                        loss = crit(out["lr"], lbl) + crit(out["lc"], lbl) + crit(out["lac"], lbl) + crit(out["lar"], lbl) + crit(out["l_full"], lbl)
+                        # Exact step0 loss including l_gmu!
+                        loss = (crit(out["lr"], lbl) + crit(out["lc"], lbl) + crit(out["lac"], lbl)
+                                + crit(out["lar"], lbl) + crit(out["l_full"], lbl) + crit(out["l_gmu"], lbl))
                         opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
 
                 model.eval()
                 A_va, R_va = A_all[va_i].to(device), R_all[va_i].to(device)
                 C_va = mask_outer_background(C_all[va_i].to(device))
-                bg_pool = R_tr[y_all[tr_i] == 0]
-                R_sil = bg_pool[torch.tensor(np.random.RandomState(sd * 10 + f_idx).choice(len(bg_pool), len(va_i), True), device=device)]
+                bg_pool = R_va[y_all[va_i] == 0]
+                R_sil = bg_pool[torch.tensor(np.random.RandomState(sd * 10 + (f_idx - 1)).choice(len(bg_pool), len(va_i), True), device=device)]
                 with torch.no_grad():
                     on = model(A_va, R_va, C_va)
                     os_ = model(A_va, R_sil, C_va, rf_fusion=R_sil)
@@ -290,7 +301,7 @@ def main():
     print(res_df[["split", "method", "bg_rf_pct", "or_norm", "or_sil", "or_eff", "st_eff", "st_fpr", "profA_mw", "profB_pluto_mw"]].to_string(index=False))
 
     print("\n--- 4-Partition Mean ± Std ---")
-    for m in ["AO-Tri", "T1", "T4 (gamma=1.0)", "T5-Conflict (RF<=3%)"]:
+    for m in ["AO-Tri", "T1", "T4 (gamma=0.65/1.35)", "T4 (gamma=1.0)", "T5-Conflict (RF<=3%)"]:
         sub = res_df[res_df["method"] == m]
         print(f"  {m:22s}: BG_RF={sub['bg_rf_pct'].mean():5.1f}±{sub['bg_rf_pct'].std():3.1f}% | "
               f"Or_Eff={sub['or_eff'].mean():5.2f}±{sub['or_eff'].std():4.2f}% (N={sub['or_norm'].mean():5.2f}/S={sub['or_sil'].mean():5.2f}) | "

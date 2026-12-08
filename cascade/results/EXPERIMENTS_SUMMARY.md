@@ -105,32 +105,35 @@
 > **Honest Interpretation at 0 dB**: Noise-aware training reduces false wake-ups only at moderate noise (**20 dB and 10 dB**). At **0 dB**, both Clean (`FPR = 83.0%`) and Noise-Aware (`FPR = 87.3%`; Rain `98.8%`) gates **effectively fail open** (leaving only `9.6–13.9%` saving on Profile B Pluto+MCU for `T4`). The apparent recall rebound of the Noise-Aware model at 0 dB (`92.9%`, Rain `95.7%`) is **not** improved discrimination—it occurs because the gate passes nearly every window to the backend sensors.
 
 #### Topology Comparison Under Unseen ESC-50 Noise (`T1` vs `T5-Conflict` vs `T4`, `gamma = 1.0`, Profile B Pluto + 50 mW MCU)
-> Data: [p1_noise_t1_t5_t4_gamma1.csv](./p1_noise_t1_t5_t4_gamma1.csv) (Macro-avg across 4 unseen ESC-50 noise types)
+> Data: [p1_noise_t1_t5_t4_gamma1.csv](./p1_noise_t1_t5_t4_gamma1.csv) (Macro-avg across 4 unseen ESC-50 noise types; all recall and power pairs shown side by side)
 
-| Gate Model | SNR | `T1` EffRec / Pluto+MCU (Sav%) | `T5-Conflict (RF<=3%)` BG_RF / EffRec / Pluto+MCU (Sav%) | `T4 (γ=1.0)` BG_RF / EffRec / Pluto+MCU (Sav%) |
+| Gate Model | SNR | `T1` BG_Cam / **EffRec (N/S)** / Pluto+MCU (Sav%) | `T5-Conflict (RF<=3%)` BG_RF / **EffRec (N/S)** / Pluto+MCU (Sav%) | `T4 (γ=1.0)` BG_RF / **EffRec (N/S)** / Pluto+MCU (Sav%) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Clean `KD-GBDT`** | Clean | 93.9% / **94.2 mW (94.2%)** | 4.0% / 94.8% / **163.0 mW (90.0%)** | 31.4% / 95.1% / 607.7 mW (62.6%) |
-| **Clean `KD-GBDT`** | **20 dB** | 90.0% / **142.7 mW (91.2%)** | 24.8% / 90.8% / **507.3 mW (68.8%)** | 72.3% / 92.8% / 1,236.9 mW (23.9%) |
-| **Clean `KD-GBDT`** | **10 dB** | 87.7% / **152.3 mW (90.6%)** | 41.6% / 88.2% / **756.3 mW (53.5%)** | 80.5% / 90.2% / 1,362.2 mW (16.2%) |
-| **Clean `KD-GBDT`** | **0 dB** | 81.9% / **154.5 mW (90.5%)** | 52.0% / 82.4% / **904.6 mW (44.4%)** | 82.6% / 85.6% / 1,392.0 mW (14.4%) |
-| **Noise-Aware `KD-GBDT`** | **20 / 10 / 0 dB** | 83.6–86.4% / **117–148 mW (91–93%)** | 10.7 / 21.4 / 33.5% RF -> **279 / 449 / 634 mW (83 / 72 / 61%)** | 51.0 / 66.5 / 76.9% RF -> 904 / 1,142 / 1,306 mW (44 / 30 / 20%) |
+| **Clean `KD-GBDT`** | Clean | 31.4% / **93.9% (93.9/93.9)** / **94.2 mW (94.2%)** | 4.0% / **94.8% (95.0/93.9)** / **163.0 mW (90.0%)** | 31.4% / **95.1% (96.4/89.9)** / 607.7 mW (62.6%) |
+| **Clean `KD-GBDT`** | **20 dB** | 72.3% / **90.0% (90.0/90.0)** / **142.7 mW (91.2%)** | 24.8% / **90.8% (90.9/90.0)** / **507.3 mW (68.8%)** | 72.3% / **92.8% (94.8/85.0)** / 1,236.9 mW (23.9%) |
+| **Clean `KD-GBDT`** | **10 dB** | 80.5% / **87.7% (87.7/87.7)** / **152.3 mW (90.6%)** | 41.6% / **88.2% (88.4/87.6)** / **756.3 mW (53.5%)** | 80.5% / **90.2% (92.2/82.4)** / 1,362.2 mW (16.2%) |
+| **Clean `KD-GBDT`** | **0 dB** | 82.6% / **81.9% (81.9/81.9)** / **154.5 mW (90.5%)** | 52.0% / **82.4% (82.6/81.8)** / **904.6 mW (44.4%)** | 82.6% / **85.6% (87.8/76.7)** / 1,392.0 mW (14.4%) |
+| **Noise-Aware `KD-GBDT`** | Clean | 26.3% / **85.1% (85.1/85.1)** / **87.7 mW (94.6%)** | 3.7% / **86.0% (86.2/85.1)** / **151.0 mW (90.7%)** | 26.3% / **87.3% (88.9/81.1)** / 524.1 mW (67.8%) |
+| **Noise-Aware `KD-GBDT`** | **20 dB** | 51.0% / **83.6% (83.6/83.6)** / **117.0 mW (92.8%)** | 10.7% / **84.2% (84.3/83.6)** / **279.3 mW (82.8%)** | 51.0% / **85.3% (86.7/79.5)** / 904.4 mW (44.4%) |
+| **Noise-Aware `KD-GBDT`** | **10 dB** | 66.5% / **83.3% (83.3/83.3)** / **135.3 mW (91.7%)** | 21.4% / **83.8% (83.9/83.3)** / **449.0 mW (72.4%)** | 66.5% / **84.8% (86.3/78.8)** / 1,141.5 mW (29.8%) |
+| **Noise-Aware `KD-GBDT`** | **0 dB** | 76.9% / **86.4% (86.4/86.4)** / **148.0 mW (90.9%)** | 33.5% / **86.9% (87.0/86.4)** / **634.0 mW (61.0%)** | 76.9% / **89.5% (91.5/81.5)** / 1,306.3 mW (19.6%) |
 
 ---
 
-## 4. Cross-Partition Robustness Across 4 Independent Session Splits (`AO-Tri`, `T1`, `T4`, `T5-Conflict`, `gamma = 1.0`)
+## 4. Cross-Partition Robustness Across 4 Independent Session Splits (`AO-Tri`, `T1`, `T4 [γ=0.65/1.35 vs γ=1.0]`, `T5-Conflict`)
 
 > Data: [p1_shuffled_splits_t5_gamma1.csv](./p1_shuffled_splits_t5_gamma1.csv) | [p1_shuffled_splits_t5_bootstrap_ci.csv](./p1_shuffled_splits_t5_bootstrap_ci.csv)  
-> *Consistency Fix*: The `Default` row is read directly from the locked canonical `spark_master_ledger.csv` (matching Section 3 identically: `AO-Tri = 96.56%`, `T4 = 95.14%`, `T5-Conflict = 94.76%`, `T1 = 93.92%`), eliminating the earlier fresh-GPU retraining discrepancy.
+> *Single-Ledger Control*: `Default` is read directly from locked `spark_master_ledger.csv`, and `Shuffled A/B/C` evaluate all 5 methods on the **exact same trained model predictions** (exact `step0` loss incl. `l_gmu`), eliminating cross-run GPU variance.
 
-| Partition (3 Seeds x 5 Folds) | `AO-Tri` Or / OOF | `T1` Or / OOF (Pluto+MCU) | **`T5-Conflict (RF<=3%)`** BG_RF / Or / OOF (Pluto+MCU) | `T4 (γ=1.0)` Or / OOF (Pluto+MCU) | `Δ(T5 − T4)` Strict OOF [95% CI] | `Δ(T5 − T1)` Oracle [95% CI] |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Default (Canonical Ledger)** | 96.56 / 89.18% | 93.92 / 90.15% (94.2 mW) | **4.52%** / 94.76 / **90.99%** (**171.0 mW**) | 95.14 / 90.15% (607.7 mW) | `+0.84 pp [-1.62, +2.75]` | `+0.84 pp [0.00, +1.96]` |
-| **Shuffled A (`seed=101`)** | 98.20 / 95.05% | 95.60 / 93.71% (82.1 mW) | **4.24%** / 95.77 / **93.54%** (**149.6 mW**) | 96.18 / 85.79% (448.8 mW) | **`+7.76 pp [+3.66, +11.88]` SIG** | `+0.17 pp [0.00, +0.49]` |
-| **Shuffled B (`seed=202`)** | 99.08 / 92.45% | 94.76 / 87.42% (95.1 mW) | **4.52%** / 94.76 / **87.42%** (**159.7 mW**) | 90.94 / 75.97% (620.7 mW) | **`+11.45 pp [+6.08, +16.99]` SIG** | `0.00 pp [0.00, 0.00]` |
-| **Shuffled C (`seed=303`)** | 94.51 / 89.90% | 91.40 / 87.00% (98.2 mW) | **5.08%** / 91.40 / **87.21%** (**174.2 mW**) | 86.29 / 71.36% (657.6 mW) | **`+15.85 pp [+10.27, +20.49]` SIG** | `0.00 pp [0.00, 0.00]` |
-| **4-Partition Mean ± Std** | **97.09±2.01 / 91.65±2.67%** | **93.92±1.81 / 89.57±3.09% (92.4 mW)** | **`4.6±0.4%`** / **94.17±1.91 / 89.79±3.04% (`163.6 mW`)** | 92.14±4.51 / 80.82±8.66% (583.7 mW) | **T5 > T4 SIG on all 3 shuffled splits** | **T5 vs T1 n.s. on all 4 splits** |
+| Partition (3 Seeds x 5 Folds) | `AO-Tri` Or / OOF (FPR) | `T1` Or / OOF (FPR, Pluto) | `T4 (γ=0.65/1.35)` Or / OOF (FPR) | `T4 (γ=1.0)` Or / OOF (FPR, Pluto) | **`T5-Conflict (RF<=3%)`** BG_RF / Or / OOF (FPR, Pluto) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Default (Canonical Ledger)** | 96.56 / 89.18% (4.52%) | 93.92 / 90.15% (2.82%, 94 mW) | 95.05 / 89.27% (3.11%) | 95.14 / 90.15% (3.11%, 608 mW) | **4.52%** / 94.76 / **90.99%** (3.11%, **171 mW**) |
+| **Shuffled A (`seed=101`)** | 98.45 / 90.48% (8.19%) | 96.23 / 92.03% (3.11%, 82 mW) | 95.39 / 91.78% (2.54%) | 95.39 / 92.62% (2.54%, 451 mW) | **4.24%** / 96.23 / **92.03%** (2.82%, **149 mW**) |
+| **Shuffled B (`seed=202`)** | 98.28 / 89.60% (11.02%) | 94.34 / 86.16% (5.65%, 95 mW) | 90.57 / 74.34% (3.39%) | 90.10 / 73.54% (3.39%, 619 mW) | **4.24%** / 94.47 / **86.50%** (5.65%, **160 mW**) |
+| **Shuffled C (`seed=303`)** | 96.02 / 89.98% (7.63%) | 90.78 / 87.63% (3.11%, 98 mW) | 92.62 / 82.68% (2.82%) | 92.70 / 82.26% (2.82%, 658 mW) | **5.08%** / 90.52 / **87.80%** (3.11%, **177 mW**) |
+| **4-Partition Mean ± Std** | **97.33±1.22 / 89.81±0.55%** | **93.82±2.26 / 88.99±2.61% (92 mW)** | **93.41±2.26 / 84.52±7.80%** | **93.33±2.47 / 84.64±8.62% (584 mW)** | **`4.5±0.4%`** / **94.00±2.44 / 89.33±2.61% (`164 mW`)** |
 
-*(Key Post-Hoc Validation Result: Across all 3 unseen Shuffled splits, `T5-Conflict` maintains tightly stable `BG_RF = 4.24–5.08%`, preserves Silent-drone recall identically to `T1` [`93.92%` 4-split mean], and **significantly outperforms `T4` under Strict OOF on every shuffled split** [`+7.76` to `+15.85 pp`], while `T5` vs `T1` remains non-significant on clean TRIDENT.)*
+*(Key Findings: (1) **`gamma = 1.0` vs `gamma = 0.65/1.35` are statistically equivalent across all 4 splits** [4-split mean Oracle `93.33% vs 93.41%`, OOF `84.64% vs 84.52%`], confirming removing `gamma` does not create a strawman. (2) `T5-Conflict` maintains `BG_RF = 4.24–5.08%` and preserves Silent recall across all 4 splits while using `3.6x` less power than `T4`; note that `T4`'s lower Strict OOF recall on Shuffled B [`73.5–74.3%`] is accompanied by a lower actual FPR [`3.39%` vs `T1/T5`'s `5.65%`] due to RF fast-path background false triggers elevating `T4`'s OOF threshold.)*
 
 ---
 
