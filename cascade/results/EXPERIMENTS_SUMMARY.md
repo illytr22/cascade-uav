@@ -81,7 +81,7 @@
 | **Periodic $T=3\text{ s}$ (33.3% DC)** | 1 s / 3 s | `1.00 s` `[(T-1)/2]` | `0.37 s` (USRP) / `0.14 s` (Cam) | Multi-sec Pluto cold-boot *(TBD E2)* | `~1.4 s` (`L=1 s` recall drops to `32.3%`) |
 | **Periodic $T=5\text{ s}$ (20.0% DC)** | 1 s / 5 s | `2.00 s` `[(T-1)/2]` | `0.37 s` (USRP) | Multi-sec Pluto cold-boot *(TBD E2)* | `~2.4 s` (`L=1 s` recall drops to `19.2%`) |
 | **Event-Driven 10-s Gate (Sliding Hop $H=1\text{ s}$)** | 10 s / 1 s | `0.50 s` steady hop (up to **`10.0 s`** full fill on abrupt entry) | `T1`: `0.14 s` \| `T4`: `0.37 s` (fast) / `0.51 s` \| `T5`: `0.14 s` (typ) / `0.51 s` (conflict) | `T1`: `~0.14 s` \| `T4/T5` conflict: `+Pluto cold-boot` *(TBD E2)* | `0.64–1.01 s` (steady hop); up to `10.5 s` (full 10-s fill) |
-| **Event-Driven 1-s Matched Gate (`kd_gbdt_1s_model.c`)** | 1 s / 1 s | `0.50 s` avg (`1.0 s` full fill) | `T1`: `0.14 s` \| `T4`: `0.37 s` / `0.51 s` | `T1`: `~0.14 s` \| `T4/T5`: `+Pluto cold-boot` *(TBD E2)* | **`0.64–1.51 s`** (`L=1 s` recall `90.2%`, apples-to-apples vs periodic) |
+| **Event-Driven 1-s Matched Gate (`kd_gbdt_1s_model.c`, Bud<=35%)** | 1 s / 1 s | `0.50 s` avg (`1.0 s` full fill) | `T1`: `0.14 s` \| `T4`: `0.37 s` / `0.51 s` | `T1`: `~0.14 s` \| `T4/T5`: `+Pluto cold-boot` *(TBD E2)* | **`0.64–1.51 s`** (`T4`: Prof A+MCU **`2,669.3 mW [69.9%]`**, Pluto+MCU **`531.3 mW [67.3%]`**, HackRF+MCU **`830.4 mW [68.4%]`**; `T5-Conflict`: Pluto+MCU **`156.4 mW [90.4%]`**; `T1`: **`88.3 mW [94.6%]`**) |
 
 ---
 
@@ -102,29 +102,45 @@
 | `KD-896D-GBDT (Clean)` | **0 dB** | **83.0%** | 86.5% | 7,178.5 mW (19.0%) | 1,399.2 mW (13.9%) |
 | `KD-896D-GBDT (Noise-Aware)` | **0 dB** | **87.3%** | 92.9% *(fails open)* | **7,541.6 mW (14.9%)** | **1,470.2 mW (9.6%)** |
 
-> **Honest Interpretation at 0 dB**: Noise-aware training reduces false wake-ups only at moderate noise (**20 dB and 10 dB**). At **0 dB**, both Clean (`FPR = 83.0%`) and Noise-Aware (`FPR = 87.3%`; Rain `98.8%`) gates **effectively fail open** (leaving only `9.6–13.9%` saving on Profile B Pluto+MCU). The apparent recall rebound of the Noise-Aware model at 0 dB (`92.9%`, Rain `95.7%`) is **not** improved discrimination—it occurs because the gate passes nearly every window to the backend sensors.
+> **Honest Interpretation at 0 dB**: Noise-aware training reduces false wake-ups only at moderate noise (**20 dB and 10 dB**). At **0 dB**, both Clean (`FPR = 83.0%`) and Noise-Aware (`FPR = 87.3%`; Rain `98.8%`) gates **effectively fail open** (leaving only `9.6–13.9%` saving on Profile B Pluto+MCU for `T4`). The apparent recall rebound of the Noise-Aware model at 0 dB (`92.9%`, Rain `95.7%`) is **not** improved discrimination—it occurs because the gate passes nearly every window to the backend sensors.
+
+#### Topology Comparison Under Unseen ESC-50 Noise (`T1` vs `T5-Conflict` vs `T4`, `gamma = 1.0`, Profile B Pluto + 50 mW MCU)
+> Data: [p1_noise_t1_t5_t4_gamma1.csv](./p1_noise_t1_t5_t4_gamma1.csv) (Macro-avg across 4 unseen ESC-50 noise types)
+
+| Gate Model | SNR | `T1` EffRec / Pluto+MCU (Sav%) | `T5-Conflict (RF<=3%)` BG_RF / EffRec / Pluto+MCU (Sav%) | `T4 (γ=1.0)` BG_RF / EffRec / Pluto+MCU (Sav%) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Clean `KD-GBDT`** | Clean | 93.9% / **94.2 mW (94.2%)** | 4.0% / 94.8% / **163.0 mW (90.0%)** | 31.4% / 95.1% / 607.7 mW (62.6%) |
+| **Clean `KD-GBDT`** | **20 dB** | 90.0% / **142.7 mW (91.2%)** | 24.8% / 90.8% / **507.3 mW (68.8%)** | 72.3% / 92.8% / 1,236.9 mW (23.9%) |
+| **Clean `KD-GBDT`** | **10 dB** | 87.7% / **152.3 mW (90.6%)** | 41.6% / 88.2% / **756.3 mW (53.5%)** | 80.5% / 90.2% / 1,362.2 mW (16.2%) |
+| **Clean `KD-GBDT`** | **0 dB** | 81.9% / **154.5 mW (90.5%)** | 52.0% / 82.4% / **904.6 mW (44.4%)** | 82.6% / 85.6% / 1,392.0 mW (14.4%) |
+| **Noise-Aware `KD-GBDT`** | **20 / 10 / 0 dB** | 83.6–86.4% / **117–148 mW (91–93%)** | 10.7 / 21.4 / 33.5% RF -> **279 / 449 / 634 mW (83 / 72 / 61%)** | 51.0 / 66.5 / 76.9% RF -> 904 / 1,142 / 1,306 mW (44 / 30 / 20%) |
 
 ---
 
-## 4. Cross-Partition Robustness Across 4 Independent Session Splits (`gamma = 1.0`, 4 Partitions x 3 Seeds x 5 Folds)
+## 4. Cross-Partition Robustness Across 4 Independent Session Splits (`AO-Tri`, `T1`, `T4`, `T5-Conflict`, `gamma = 1.0`)
 
-> Data: [p1_shuffled_splits_robustness_3seeds.csv](./p1_shuffled_splits_robustness_3seeds.csv) (recomputed with canonical `gamma = 1.0`)
+> Data: [p1_shuffled_splits_t5_gamma1.csv](./p1_shuffled_splits_t5_gamma1.csv) | [p1_shuffled_splits_t5_bootstrap_ci.csv](./p1_shuffled_splits_t5_bootstrap_ci.csv)  
+> *Consistency Fix*: The `Default` row is read directly from the locked canonical `spark_master_ledger.csv` (matching Section 3 identically: `AO-Tri = 96.56%`, `T4 = 95.14%`, `T5-Conflict = 94.76%`, `T1 = 93.92%`), eliminating the earlier fresh-GPU retraining discrepancy.
 
-| 5-Fold Partition (3 Seeds each) | `AO-Tri` EffRec | `T4 + KD-GBDT` (`γ=1.0`) EffRec | **`Δ(T4_KD − AO-Tri)` [95% CI]** | `Δ(T4_KD − T4_LogReg)` [95% CI] | `Δ(T4_KD − T1_KD)` [95% CI] |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Default (shuffle=False, 3s)** | 94.38% | 94.97% | `+0.59% [-3.77, +5.29]` | `+4.61% [+0.17, +10.68]` | `+0.84% [-1.38, +4.42]` |
-| **Shuffled A (`seed=101`, 3s)** | 98.83% | 96.18% | **`-2.64% [-4.91, -0.58]` SIG** | `+2.31% [-0.82, +5.77]` | `-0.25% [-1.30, +0.85]` |
-| **Shuffled B (`seed=202`, 3s)** | 98.49% | 95.09% | `-3.40% [-8.25, +0.94]` | `+1.93% [-0.76, +5.56]` | `+1.80% [-0.04, +4.67]` |
-| **Shuffled C (`seed=303`, 3s)** | 97.48% | 92.54% | **`-4.95% [-7.51, -2.42]` SIG** | `+3.82% [+0.18, +7.92]` | `+2.81% [-2.22, +10.67]` |
-| **3-Shuffled Mean ± Std** | **98.27 ± 0.70%** | **94.60 ± 1.87%** | **`-3.66 ± 1.18 pp`** | `+2.69 ± 1.00 pp` | `+1.45 ± 1.56 pp` |
+| Partition (3 Seeds x 5 Folds) | `AO-Tri` Or / OOF | `T1` Or / OOF (Pluto+MCU) | **`T5-Conflict (RF<=3%)`** BG_RF / Or / OOF (Pluto+MCU) | `T4 (γ=1.0)` Or / OOF (Pluto+MCU) | `Δ(T5 − T4)` Strict OOF [95% CI] | `Δ(T5 − T1)` Oracle [95% CI] |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Default (Canonical Ledger)** | 96.56 / 89.18% | 93.92 / 90.15% (94.2 mW) | **4.52%** / 94.76 / **90.99%** (**171.0 mW**) | 95.14 / 90.15% (607.7 mW) | `+0.84 pp [-1.62, +2.75]` | `+0.84 pp [0.00, +1.96]` |
+| **Shuffled A (`seed=101`)** | 98.20 / 95.05% | 95.60 / 93.71% (82.1 mW) | **4.24%** / 95.77 / **93.54%** (**149.6 mW**) | 96.18 / 85.79% (448.8 mW) | **`+7.76 pp [+3.66, +11.88]` SIG** | `+0.17 pp [0.00, +0.49]` |
+| **Shuffled B (`seed=202`)** | 99.08 / 92.45% | 94.76 / 87.42% (95.1 mW) | **4.52%** / 94.76 / **87.42%** (**159.7 mW**) | 90.94 / 75.97% (620.7 mW) | **`+11.45 pp [+6.08, +16.99]` SIG** | `0.00 pp [0.00, 0.00]` |
+| **Shuffled C (`seed=303`)** | 94.51 / 89.90% | 91.40 / 87.00% (98.2 mW) | **5.08%** / 91.40 / **87.21%** (**174.2 mW**) | 86.29 / 71.36% (657.6 mW) | **`+15.85 pp [+10.27, +20.49]` SIG** | `0.00 pp [0.00, 0.00]` |
+| **4-Partition Mean ± Std** | **97.09±2.01 / 91.65±2.67%** | **93.92±1.81 / 89.57±3.09% (92.4 mW)** | **`4.6±0.4%`** / **94.17±1.91 / 89.79±3.04% (`163.6 mW`)** | 92.14±4.51 / 80.82±8.66% (583.7 mW) | **T5 > T4 SIG on all 3 shuffled splits** | **T5 vs T1 n.s. on all 4 splits** |
 
-*(Honest Scope Statement: Because Shuffled A and Shuffled C show statistically significant recall drops relative to `AO-Tri`, the cascade does **not** "match Always-On recall"; rather, it trades **~3–4 pp average recall loss** across partitions for **~62–89% sensor+MCU energy savings**.)*
+*(Key Post-Hoc Validation Result: Across all 3 unseen Shuffled splits, `T5-Conflict` maintains tightly stable `BG_RF = 4.24–5.08%`, preserves Silent-drone recall identically to `T1` [`93.92%` 4-split mean], and **significantly outperforms `T4` under Strict OOF on every shuffled split** [`+7.76` to `+15.85 pp`], while `T5` vs `T1` remains non-significant on clean TRIDENT.)*
 
 ---
 
 ## 5. Priority-2 Supporting Evidence & Strict OOF Calibration (`gamma = 1.0`)
 
-1. **RF Interference (3 Seeds)**: [p2_table7_rf_interference_3seeds.csv](./p2_table7_rf_interference_3seeds.csv) — Wideband Wi-Fi Fixed FPR `25.4%` -> Adaptive `2.8 ± 2.1%`; 2.4 GHz Burst `25.1%` -> `6.2 ± 2.1%`.
+1. **RF Interference Stress Test — `T1` vs `T5-Conflict` vs `T4` (3 Seeds x 5 Folds, `KD-896D-GBDT`, `gamma = 1.0`)**: [p2_rf_interference_t1_t5_t4_gamma1.csv](./p2_rf_interference_t1_t5_t4_gamma1.csv)
+   - *Clean Normal*: `T1` `93.3% / 4.0% FPR`, `T5-Conflict` `95.2% / 4.0%`, `T4-Fixed` `96.2% / 4.0%`, `T4-Adaptive` `95.8% / 2.5%`.
+   - *Wideband Wi-Fi*: **`T1` `93.3% / 4.0%` (immune)**, **`T5-Conflict` `95.6% / 6.8%`**, `T4-Fixed` `96.9% / 31.4%`, `T4-Adaptive` `93.9% / 4.0%`.
+   - *2.4 GHz Burst*: **`T1` `93.3% / 4.0%` (immune)**, **`T5-Conflict` `95.6% / 6.8%`**, `T4-Fixed` `96.9% / 31.4%`, `T4-Adaptive` `93.9% / 9.0%`.
+   - *In-Band FHSS*: **`T1` `93.3% / 4.0%` (immune)**, **`T5-Conflict` `94.8% / 5.4%`** (no RF detector needed!), `T4-Fixed` `96.4% / 27.1%`, `T4-Adaptive` `96.2% / 24.3%`.
 2. **Visual Off-Axis Translation (3 Seeds, `gamma = 1.0`, Clean Mean-Blank Fill, Valid `0%–20%` Range)**: [p2_table7_visual_translation_blank_gamma1.csv](./p2_table7_visual_translation_blank_gamma1.csv) | [p2_visual_translation_blank_gamma1.png](./p2_visual_translation_blank_gamma1.png)
    - *Implementation & Valid Range (`0%–20%`)*: Uses image-mean blank fill (matching `mask_outer_background`, NOT circular roll) averaged over 4 directions (`right/left/down/up`). Shifts `> 20%` are excluded from main claims because shifting the raw full frame by `> 20%` before the `[0.20, 0.80]` Center-ROI crop slides both initially off-center drones (40% of frames) and peripheral site background/padding borders *into* the Center-ROI, causing a non-monotonic rebound at `25–40%`.
    - *Valid `0% -> 20%` Off-Axis Degradation (`KD-896D-GBDT`, `gamma = 1.0`)*: Unimodal Cam `84.8% -> 66.6%` (`-18.2 pp`), `T1` `90.9% -> 85.1%` (`-5.8 pp`), **`T5-Conflict` `93.5% -> 89.2%` (`-4.3 pp`)**, **`T4 (γ=1.0)` `95.3% -> 92.8%` (`-2.5 pp`)**.
@@ -168,7 +184,7 @@
 
 - **16-Channel Within-Scene Audit**: Matched `quiet_outdoor` UAV vs quiet BG = **`0.6958`** (`AST = 0.8561`); `< 0.50` pooled AUROC reflects scene confounding (`quiet_outdoor` UAV vs urban BG = `0.2511`) + urban traffic shift (`0.4166`).
 - **10-Draw Balanced Few-Shot vs Balanced UDA (E4)**: Supervised few-shot strictly outperforms balanced UDA at every $k$ (`k=5`: `0.821 vs 0.559`; `k=10`: `0.850 vs 0.613`; `k=20`: `0.857 vs 0.677`; all paired 95% CIs > 0). UDA is positioned for passive/unlogged deployments with unannotated UAV activity (>=20–50%).
-- **E5 Distance x Height & 3D Slant-Range Physics**: Holding $\log(\sqrt{d^2+h^2})$ constant across $N=200$ independent recordings (`AST_logit ~ log(slant_range_m) + height_m + is_urban`, $R^2=0.500$), `height_m` has a strongly positive effect ($\beta = +0.0796/\text{m}, t = +9.49, p = 8.2 \times 10^{-18}$), confirming reduced ground-absorption and near-ground traffic masking at higher hover altitudes.
+- **E5 Distance x Height & 3D Slant-Range Physics (Position-Clustered Robust SEs)**: Holding $\log(\sqrt{d^2+h^2})$ constant across $N=200$ independent recordings (`AST_logit ~ log(slant_range_m) + height_m + is_urban`, $R^2=0.500$), `height_m` retains a strongly positive effect under **CR1 position-clustered robust standard errors** (`G = 24` `(distance, height)` grid clusters, `df = 23`: $\beta = +0.0796/\text{m}, \text{SE} = 0.0073, t = +10.88, p = 1.51 \times 10^{-10}$; `G = 44` `(distance, height, scene)` clusters: $t = +6.46, p = 7.71 \times 10^{-8}$; `G = 4` array-position clusters: $t = +9.65, p = 2.36 \times 10^{-3}$), confirming reduced ground-absorption and near-ground traffic masking at higher hover altitudes.
   ![16-Channel Distance x Height AUROC Heatmap](./ext_16ch_distance_height_heatmap.png)
   ![16-Channel 3D Slant Range vs Hover Height Effect](./ext_16ch_slant_range_height_effect.png)
 - **E6 Hard Negatives (45 Controlled FSD50K Replays, 10-draw `k=20` mean score @ 1% cal_bg)**: `engine_starting` (`AST 5/5`, `KD 5/5`), `bus` (`5/9`, `9/9`), `crowd` (`4/6`, `6/6`), `drill` (`7/12`, `10/12`), `fan` (`5/8`, `5/8`), `engine_steady` (`3/5`, `4/5`), `motorcycle` (`2/5`, `4/5`), `fixed_wing_aircraft` (`2/6`, `1/6`), `insect` (`2/7`, `4/7`), `siren` (`0/1`, `0/1`, *N=1*).
