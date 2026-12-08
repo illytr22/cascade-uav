@@ -99,7 +99,7 @@ def main():
     Y_all = torch.tensor(y_all, dtype=torch.float32)
 
     rf_names = ["Clean_RF", "Wideband_WiFi", "24GHz_Burst", "InBand_FHSS"]
-    methods = ["T1", "T5-Conflict", "T4-Fixed", "T4-Adaptive"]
+    methods = ["T1", "T5-Conflict", "T5-AdaptiveRF", "T5-SelfMonitor", "T4-Fixed", "T4-Adaptive"]
     acc = {(sl, rn, m): {"rec": [], "fpr": [], "pwB": []} for sl in snr_labels for rn in rf_names for m in methods}
 
     g_clean, pa_clean = gate_by_snr["Clean"][0]
@@ -190,6 +190,15 @@ def main():
                         # Predictions
                         p_t1 = (np.where(pa, pac, 0.0) >= tau_t1).astype(int)
                         p_t5 = (np.where(~pa, 0.0, np.where(rf_c, np.maximum(pac, pf), pac)) >= tau_t5).astype(int)
+                        # T5-AdaptiveRF: ignore RF rescue when RF ambient-floor detector flags pollution (rf_pol)
+                        sc_t5_arf = np.where(~pa, 0.0, np.where(rf_c & (~rf_pol), np.maximum(pac, pf), pac))
+                        p_t5_arf = (sc_t5_arf >= tau_t5).astype(int)
+                        # T5-SelfMonitor: if rolling ambient/BG gate pass rate > 50% (noisy ambient, pi<<1), suspend RF rescue -> T1
+                        noisy_env = (pa[neg_m].mean() > 0.50)
+                        rf_c_sm = np.zeros_like(rf_c) if noisy_env else (rf_c & (~rf_pol))
+                        sc_t5_sm = np.where(~pa, 0.0, np.where(rf_c_sm, np.maximum(pac, pf), pac))
+                        p_t5_sm = (sc_t5_sm >= tau_t5).astype(int)
+
                         p_t4f = (np.where(~pa, 0.0, np.where(pr >= 0.85, pr, pf)) >= tau_t4).astype(int)
                         sc_ad = np.where(~pa, 0.0, np.where(rf_pol, pac, np.where(pr >= tau_ad, pr, pf)))
                         p_t4a = (sc_ad >= tau_t4).astype(int)
@@ -200,6 +209,9 @@ def main():
 
                         r_rf_t5 = 0.95 * rf_c[neg_m].mean() + 0.05 * rf_c[pos_m].mean()
                         pw_t5 = 0.9 + r_rf_t5 * 1500.0 + r_cam_t1 * 125.0 + MCU_MW
+                        pw_t5_arf = pw_t5  # RF still woke to sense ambient floor
+                        r_rf_sm = 0.0 if noisy_env else r_rf_t5
+                        pw_t5_sm = 0.9 + r_rf_sm * 1500.0 + r_cam_t1 * 125.0 + MCU_MW
 
                         fast_f = pa & (pr >= 0.85)
                         r_rf_t4 = r_cam_t1
@@ -211,6 +223,7 @@ def main():
                         pw_t4a = 0.9 + r_rf_t4 * 1500.0 + r_cam_t4a * 125.0 + MCU_MW
 
                         for m, prd, pw in [("T1", p_t1, pw_t1), ("T5-Conflict", p_t5, pw_t5),
+                                           ("T5-AdaptiveRF", p_t5_arf, pw_t5_arf), ("T5-SelfMonitor", p_t5_sm, pw_t5_sm),
                                            ("T4-Fixed", p_t4f, pw_t4f), ("T4-Adaptive", p_t4a, pw_t4a)]:
                             acc[(sl, rn, m)]["rec"].append(prd[pos_m].mean() * 100.0)
                             acc[(sl, rn, m)]["fpr"].append(prd[neg_m].mean() * 100.0)
@@ -243,12 +256,13 @@ def main():
             vals = " | ".join([f"{rn}: FPR={piv_f.loc[sl, rn]:4.1f}% ({piv_p.loc[sl, rn]:6.1f}mW)" for rn in rf_names])
             print(f"  {sl:6s} -> {vals}")
 
-    # Plot 3-panel Heatmap of Actual FPR% across (Acoustic SNR x RF Interference) for T1, T5-Conflict, T4-Adaptive
-    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.3), dpi=300)
+    # Plot 4-panel Heatmap: T1, T5-Conflict (Raw), T5-SelfMonitor (+AdaptiveRF), T4-Adaptive
+    fig, axes = plt.subplots(1, 4, figsize=(16.8, 4.2), dpi=300)
     for ax, m, title in [
-        (axes[0], "T1", "(a) T1 (Audio→Cam): Actual FPR (%)"),
-        (axes[1], "T5-Conflict", "(b) T5-Conflict (RF≤3%): Actual FPR (%)"),
-        (axes[2], "T4-Adaptive", "(c) T4-Adaptive (γ=1): Actual FPR (%)"),
+        (axes[0], "T1", "(a) T1 (Audio→Cam)"),
+        (axes[1], "T5-Conflict", "(b) T5-Conflict (Raw)"),
+        (axes[2], "T5-SelfMonitor", "(c) T5 + SelfMonitor & AdaptRF"),
+        (axes[3], "T4-Adaptive", "(d) T4-Adaptive (γ=1)"),
     ]:
         sub = df_out[df_out["method"] == m]
         mat_f = sub.pivot(index="acoustic_snr", columns="rf_interference", values="fpr_pct").loc[snr_labels, rf_names].values
