@@ -1,0 +1,13 @@
+ledger_sha256,gate,gamma_hi,gamma_lo,desc,oracle_norm_rec,oracle_sil_rec,oracle_eff_rec,strict_norm_rec,strict_sil_rec,strict_eff_rec,strict_fpr_pct
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),0.5,1.5,Strongest boost/suppress (0.50 / 1.50),96.65,87.84,94.88,91.61,78.62,89.01,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),0.65,1.35,Default T4 (0.65 / 1.35),96.65,88.68,95.05,91.82,79.04,89.27,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),0.8,1.2,Mild boost/suppress (0.80 / 1.20),96.65,89.31,95.18,92.24,79.25,89.64,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),1.0,1.0,No gamma / Identity (1.00 / 1.00),96.44,89.94,95.14,92.45,80.92,90.15,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),1.2,0.8,Reversed mild (1.20 / 0.80),96.23,90.36,95.05,92.66,81.34,90.4,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT (Bud<=35%),1.5,0.5,Reversed strong (1.50 / 0.50),95.39,90.36,94.38,92.66,82.18,90.57,3.11
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),0.5,1.5,Strongest boost/suppress (0.50 / 1.50),96.02,91.19,95.05,95.18,89.1,93.96,2.26
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),0.65,1.35,Default T4 (0.65 / 1.35),96.02,92.66,95.35,95.18,89.31,94.0,2.26
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),0.8,1.2,Mild boost/suppress (0.80 / 1.20),96.02,92.87,95.39,95.18,89.73,94.09,2.26
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),1.0,1.0,No gamma / Identity (1.00 / 1.00),95.81,93.29,95.3,95.18,89.73,94.09,2.26
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),1.2,0.8,Reversed mild (1.20 / 0.80),95.6,93.5,95.18,94.97,90.15,94.0,2.26
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST (Bud<=10%),1.5,0.5,Reversed strong (1.50 / 0.50),95.18,93.5,94.84,94.97,90.78,94.13,2.26

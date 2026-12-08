@@ -1,0 +1,7 @@
+ledger_sha256,gate,camera_stratum,n_clip_seeds,pct_of_drones,t1_norm_rec,t4_norm_rec,delta_norm_pp,t1_sil_rec,t4_sil_rec,delta_sil_pp
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST_bud10,Camera-Weak (p_vis < 0.50),93,19.5,84.95,98.92,13.98,84.95,82.8,-2.15
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST_bud10,Camera-Mid (0.50 <= p_vis < 0.85),47,9.9,95.74,95.74,0.0,95.74,95.74,0.0
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,AST_bud10,Camera-Strong (p_vis >= 0.85),337,70.6,95.25,95.25,0.0,95.25,94.96,-0.3
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT_bud35,Camera-Weak (p_vis < 0.50),93,19.5,84.95,98.92,13.98,84.95,67.74,-17.2
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT_bud35,Camera-Mid (0.50 <= p_vis < 0.85),47,9.9,95.74,95.74,0.0,95.74,87.23,-8.51
+f3eca4d77ca1011694de4d7e368aebde5d83b4f22c0184d89ed720f4cc16c6b3,KD-896D-GBDT_bud35,Camera-Strong (p_vis >= 0.85),337,70.6,96.14,96.14,0.0,96.14,94.66,-1.48

@@ -297,3 +297,75 @@
 | ITU-ARIS* (1-s, Single-Session Test BG) | **UDA AST Re-Distill 1s** | **35%** | **82.8%** | 36.0% | 3,436.1 mW (61.2%) | 620.3 mW (61.9%) |
 | ITU-ARIS* (1-s, Single-Session Test BG) | BG-Recal 1s (no UAV samples) | 10% | **37.7%** | 6.7% | 969.1 mW (89.1%) | 132.8 mW (91.8%) |
 | ITU-ARIS* (1-s, Single-Session Test BG) | **UDA AST Re-Distill 1s** | **10%** | **62.6%** | 11.3% | **1,399.4 mW (84.2%)** | **224.0 mW (86.2%)** |
+
+
+---
+
+## 10. Canonical `gamma = 1.0` Re-Run & Hardware-Aware Topology Selection (`T1` vs `T5-Conflict` vs `T4`)
+
+> **Scripts & Artifacts**: `cascade/audit_t1_vs_t4_and_gamma_sweep.py`, `cascade/eval_t5_and_gamma1_canonical.py`, `cascade/canonical_gamma1_t5_master.py` -> `canonical_gamma1_t5_summary.csv`, `canonical_t5_session_bootstrap_ci.csv`, `canonical_gamma1_t5_ledger.csv`, `datasheet_table4_8methods_ast_gamma1.csv`, `audit_gamma_sensitivity_sweep.csv`, `p1_topology_pareto_gamma1_t5.png`.
+
+### 10.1 Removal of Heuristic `gamma` Exponent (`gamma = 1.0` Canonical)
+Sensitivity analysis across `gamma_hi / gamma_lo in [0.50, 1.50]` (see Appendix 10.6) showed that removing the heuristic exponent (`gamma = 1.0`, identity mapping) matches the legacy `(0.65, 1.35)` setting on Oracle@1% Effective Recall (`95.14%` vs `95.05%` for `KD-896D-GBDT`; `95.30%` vs `95.35%` for `AST`) while improving Strict OOF Effective Recall (`90.15%` vs `89.27%` for `KD-896D-GBDT`) and Silent-drone recall (`+1.26 pp` Oracle, `+1.88 pp` Strict OOF). All canonical `T4` tables below use `gamma = 1.0`.
+
+### 10.2 T1 vs T4 Sample-Level Rescue Audit & Motivation for Reversed Cascade (`T5`)
+Stratifying `T1` (`Audio -> Cam`) vs `T4` (`Audio -> RF -> Cam`) on TRIDENT (`N = 477` clip-seeds = `159` unique clips x 3 seeds) reveals that **100.0% (13/13)** of the clip-seeds rescued by `T4` over `T1` fall in the **Camera-Weak stratum (`p_vis_roi < 0.50`, `n = 93`, `19.5%`)**, where `T4` lifts Normal-drone recall by `+12.9 to +14.0 pp` (`84.9% -> 97.8%` at `gamma = 1.0`), while Camera-Mid (`0.50-0.85`) and Camera-Strong (`>= 0.85`) show `+0.0 pp` gain. However, on **Profile B** (PlutoSDR `1,500 mW` [est.] >> OV2640 `125 mW`), waking RF before the camera costs `607.7 mW` (`6.5x` T1's `94.2 mW`, including `+50 mW` STM32F4 MCU) and reduces Silent-drone recall (`89.94%` vs `93.92%`).
+
+Reversing the stage order to **`T5` (`Audio -> Camera -> RF`)** with rescue-only / no-veto fusion `s = p_ac` (if RF sleeps) else `max(p_ac, p_full)` eliminates Silent-drone loss completely. Crucially, waking RF naively whenever `p_vis_roi < 0.50` (`T5-Naive`) does **not** suppress background RF wakeups because `90.5%` of acoustically passed background frames naturally have `p_vis_roi < 0.50` (`BG_RF = 28.25%`). Instead, **`T5-Conflict`** wakes RF only on **cross-modal conflict** (`pass_a & p_vis_roi < 0.50 & g_audio >= tau_conflict`), where `tau_conflict` is calibrated strictly OOF on training folds for a target BG RF wake budget.
+
+> **Post-Hoc Design Caveat**: Although `tau_conflict` is calibrated strictly OOF on training folds, the cross-modal conflict rule itself was formulated after inspecting TRIDENT's camera-weak error distribution. External validation on synchronized multi-modal field recordings (e.g., hardware testbed deployment) is required to confirm out-of-dataset generalization.
+
+### 10.3 Unified Canonical Table (`gamma = 1.0`, Clip-Seed & Unique-Clip Counts, Profile A & B + 50 mW MCU)
+
+All cascade power figures include `+50 mW` STM32F4 MCU overhead; savings are relative to sensor-only `AO-Tri` (`8,858.0 mW` Profile A; `1,625.9 mW` Profile B Pluto; `2,625.9 mW` Profile B HackRF).
+
+| Gate | Topology | Tgt / Act BG RF Wake | Oracle@1% Norm (Clip-Seeds / Unique Clips) | Oracle@1% Sil | Oracle@1% Eff | Strict OOF Eff (FPR) | Profile A + MCU | Profile B Pluto + MCU | Profile B HackRF + MCU |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **KD-896D-GBDT (35%)** | `AO-Tri` (Sensor Baseline) | 100% / 100.0% | 98.11% (`468/477`, `156.0/159`) | 90.36% | 96.56% | 89.18% (4.52%) | 8,858.0 mW (0.0%) | 1,625.9 mW (0.0%) | 2,625.9 mW (0.0%) |
+| **KD-896D-GBDT (35%)** | `T1 (Audio->Cam)` | 0% / 0.0% | 93.92% (`448/477`, `149.3/159`) | **93.92%** | 93.92% | 90.15% (2.82%) | 2,477.9 mW (72.0%) | **94.2 mW (94.2%)** | **94.2 mW (96.4%)** |
+| **KD-896D-GBDT (35%)** | `T4 (gamma=1.0)` | -- / 31.4% | 96.44% (`460/477`, `153.3/159`) | 89.94% | 95.14% | 90.15% (3.11%) | 3,061.6 mW (65.4%) | 607.7 mW (62.6%) | 954.0 mW (63.7%) |
+| **KD-896D-GBDT (35%)** | `T5-Naive (p_vis<0.5)` | -- / 28.2% | 95.18% (`454/477`, `151.3/159`) | 93.92% | 94.93% | 90.99% (3.11%) | 3,175.4 mW (64.2%) | 511.4 mW (68.5%) | 789.5 mW (69.9%) |
+| **KD-896D-GBDT (35%)** | `T5-Conflict (Tgt<=7%)` | 7.0% / 8.2% | 95.18% (`454/477`, `151.3/159`) | 93.92% | 94.93% | 90.99% (3.11%) | 2,696.2 mW (69.6%) | 224.8 mW (86.2%) | 311.8 mW (88.1%) |
+| **KD-896D-GBDT (35%)** | **`T5-Conflict (Tgt<=3%)`** | **3.0% / 4.5%** | **94.97% (`453/477`, `151.0/159`)** | **93.92%** | **94.76%** | **90.99% (3.11%)** | **2,606.3 mW (70.6%)** | **171.0 mW (89.5%)** | **222.2 mW (91.5%)** |
+| **AST (10%)** | `T1 (Audio->Cam)` | 0% / 0.0% | 93.29% (`445/477`, `148.3/159`) | 93.29% | 93.29% | 92.03% (1.69%) | 1,026.8 mW (88.4%) | 64.0 mW (96.1%) | 64.0 mW (97.6%) |
+| **AST (10%)** | `T4 (gamma=1.0)` | -- / 5.9% | 95.81% (`457/477`, `152.3/159`) | 93.29% | 95.30% | 94.09% (2.26%) | 1,084.5 mW (87.8%) | 216.4 mW (86.7%) | 320.9 mW (87.8%) |
+| **AST (10%)** | **`T5-Conflict (Tgt<=1%)`** | **1.0% / 1.7%** | **95.18% (`454/477`, `151.3/159`)** | **93.29%** | **94.80%** | **93.63% (1.69%)** | **1,090.3 mW (87.7%)** | **101.9 mW (93.7%)** | **127.3 mW (95.2%)** |
+
+*Note on Identical Strict OOF Results Across T5 Variants (`90.99%`, `3.11%` FPR on KD-GBDT)*: Verified per-sample (`0` prediction differences across all `477` drone and `354` background clip-seeds between `T5-Naive` and `T5-Conflict (Tgt<=3%)`). Under Strict OOF, all `5` clip-seeds (`5` unique clips) rescued over `T1` have high KD-GBDT audio scores (`[0.643, 0.736, 0.753, 1.000, 1.000]`), so all `5` still exceed `tau_conflict` at `Tgt<=3%`, while the `84` suppressed background RF wakeups (`100 -> 16`) had low `p_full_norm` and flipped `0` background decisions. Comparisons against `AO-Tri` under Strict OOF are not directly equivalent because their actual FPRs differ (`3.11%` vs `4.52%`).
+
+### 10.4 Session-Clustered Paired Bootstrap (`B = 10,000` over `16` Positive Sessions)
+
+| Gate | Regime | Comparison | Diff Norm (95% CI, p) | Diff Silent (95% CI) | Diff Eff 80/20 (95% CI, p) | Diff Cam-Weak Norm (95% CI) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **KD-GBDT** | Oracle@1% | `T5-Conflict(<=3%) - T1` | `+1.05 pp` (`[0.00, +2.44]`, `p=0.069`) | `0.00 pp` (`[0, 0]`) | `+0.84 pp` (`[0.00, +1.96]`, `p=0.069`) | `+5.38 pp` (`[0.00, +13.33]`) |
+| **KD-GBDT** | Strict OOF | `T5-Conflict(<=3%) - T1` | `+1.05 pp` (`[0.00, +2.18]`, `p=0.067`) | `0.00 pp` (`[0, 0]`) | `+0.84 pp` (`[0.00, +1.74]`, `p=0.067`) | `+5.38 pp` (`[0.00, +11.36]`) |
+| **KD-GBDT** | Oracle@1% | `T5-Conflict(<=3%) - T4(γ=1)` | `-1.47 pp` (`[-5.11, 0.00]`, `p=0.703`) | `+3.98 pp` (`[0.00, +9.16]`) | `-0.38 pp` (`[-3.74, +1.57]`, `p=0.927`) | `-7.53 pp` (`[-19.81, 0.00]`) |
+| **KD-GBDT** | Strict OOF | `T5-Conflict(<=3%) - T4(γ=1)` | `-1.26 pp` (`[-4.17, +0.87]`, `p=0.341`) | **`+9.22 pp` (`[+5.24, +13.33]`)** | `+0.84 pp` (`[-1.62, +2.75]`, `p=0.437`) | `-3.23 pp` (`[-19.75, +5.45]`) |
+| **KD-GBDT** | Strict OOF | `T4(γ=1) - T1` | `+2.31 pp` (`[-0.25, +5.98]`, `p=0.110`) | **`-9.22 pp` (`[-13.33, -5.24]`)** | `0.00 pp` (`[-2.22, +3.09]`, `p=0.943`) | `+8.60 pp` (`[-3.39, +29.82]`) |
+| **AST** | Oracle@1% | `T5-Conflict(<=1%) - T1` | `+1.89 pp` (`[0.00, +5.13]`, `p=0.069`) | `0.00 pp` (`[0, 0]`) | `+1.51 pp` (`[0.00, +4.10]`, `p=0.069`) | `+9.68 pp` (`[0.00, +21.05]`) |
+| **AST** | Strict OOF | `T4(γ=1) - T1` | **`+3.14 pp` (`[+0.71, +7.64]`, `p=0.0002`)** | `-2.31 pp` (`[-4.20, -0.46]`) | **`+2.05 pp` (`[+0.18, +5.78]`, `p=0.012`)** | `+12.90 pp` (`[+2.38, +33.96]`) |
+
+**Honest Interpretation**: On TRIDENT's `16` positive sessions, the recall gap between `T5-Conflict` and `T1` (`+1.05 pp`, `5/477` clip-seeds = `4` unique clips, `p = 0.069`) is **not statistically significant at `alpha = 0.05`**. Conversely, `T5-Conflict` matches `T4` in Effective Recall (`p = 0.44-0.93`) while **significantly outperforming `T4` on Silent drones under Strict OOF (`+9.22 pp`, `[+5.24, +13.33]`)** at `3.6x` lower Profile B power (`171 mW` vs `608 mW`).
+
+### 10.5 Latency Trade-Off & Hardware-Aware Deployment Guideline
+
+| Topology | Normal-Path Latency | Camera-Weak / Worst-Case Latency | Recommended Deployment Regime |
+| :--- | :--- | :--- | :--- |
+| **`T1 (Audio->Cam)`** | `T_gate + T_cam_wake + T_cam_inf` | Same (`T_rf` never invoked) | **Power-first, clear-visibility Profile B** (`94.2 mW`, 94.2% saving; statistically indistinguishable from `T5` on TRIDENT). |
+| **`T5-Conflict (Audio->Cam->RF)`** | `T_gate + T_cam_wake + T_cam_inf` (when `p_vis >= 0.50`) | **`T_gate + T_cam_wake + T_cam_inf + T_rf_wake + T_rf_inf`** (PlutoSDR Linux cold-boot may add several seconds; pending E2 bench test) | **Visual-degradation Profile B** (night/fog/occlusion) when `~1.8x` T1 power (`171 mW`, `BG_RF = 4.5%`) and higher worst-case cold-boot latency are acceptable. |
+| **`T4 (Audio->RF->Cam, γ=1)`** | `T_gate + T_rf_wake + T_rf_inf` (RF fast-path) | `T_gate + T_rf_wake + T_rf_inf + T_cam_wake + T_cam_inf` | **Camera-expensive hardware (Profile A: Cam 6 W >> SDR 2.5 W)** or missions requiring **low-latency RF fast-path early warning** before visual lock. |
+
+### 10.6 Appendix: `gamma` Exponent Sensitivity Sweep (`[0.50, 1.50]`) & Strict OOF FPR Invariance
+
+| Gate | `gamma_hi / gamma_lo` | Oracle@1% EffRec (Norm / Silent) | Strict OOF EffRec (Norm / Silent, FPR) |
+| :--- | :---: | :---: | :---: |
+| **KD-896D-GBDT (35%)** | `0.50 / 1.50` | 94.88% (96.65 / 87.84) | 89.01% (91.61 / 78.62, 3.11%) |
+| **KD-896D-GBDT (35%)** | `0.65 / 1.35` (Legacy) | 95.05% (96.65 / 88.68) | 89.27% (91.82 / 79.04, 3.11%) |
+| **KD-896D-GBDT (35%)** | **`1.00 / 1.00` (Canonical, No `gamma`)** | **95.14% (96.44 / 89.94)** | **90.15% (92.45 / 80.92, 3.11%)** |
+| **KD-896D-GBDT (35%)** | `1.50 / 0.50` | 94.38% (95.39 / 90.36) | 90.57% (92.66 / 82.18, 3.11%) |
+| **AST (10%)** | `0.50 / 1.50` | 95.05% (96.02 / 91.19) | 93.96% (95.18 / 89.10, 2.26%) |
+| **AST (10%)** | `0.65 / 1.35` (Legacy) | 95.35% (96.02 / 92.66) | 94.00% (95.18 / 89.31, 2.26%) |
+| **AST (10%)** | **`1.00 / 1.00` (Canonical, No `gamma`)** | **95.30% (95.81 / 93.29)** | **94.09% (95.18 / 89.73, 2.26%)** |
+| **AST (10%)** | `1.50 / 0.50` | 94.84% (95.18 / 93.50) | 94.13% (94.97 / 90.78, 2.26%) |
+
+*Footnote on Strict OOF FPR Invariance (`3.11%` KD-GBDT, `2.26%` AST across all `gamma`)*: Under `AST`, `333/354` (94.1%) background clip-seeds are rejected at Stage 1 (`score = 0`); of the `21` reaching fusion, `20/21` have `p_rf < 0.50` (`0/21` fast-path) and share the same strictly monotonic transform `p -> p^{gamma_lo}`, which preserves rank order and quantile equivariance (`quantile(p^gamma) = quantile(p)^gamma`), leaving binary OOF decisions strictly invariant (the lone clip with `p_rf >= 0.50`, `p_full = 0.7834`, remains above threshold for all `gamma`). Under `KD-GBDT`, `243/354` (68.6%) are rejected at Stage 1; of `111` reaching fusion, `98/111` have `p_rf < 0.50` (strictly monotonic), `5/111` bypass `gamma` via fast-path (`p_rf >= 0.85`), and the `8/111` with `0.50 <= p_rf < 0.85` have bimodal `p_full` (`< 0.085` or `>= 0.783`) that never cross the OOF threshold.
