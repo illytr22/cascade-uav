@@ -1,0 +1,6 @@
+run,wall_start,wall_end,wall_unit_as_written,A_start_mAh,A_end_mAh,B_start_mAh,B_end_mAh,A_start_V,A_end_V,B_start_V,B_end_V,remark
+T4_run1,0.038,0.04,kWh,814,873,266,334,5.14,5.15,5.1,5.1,"B start written as 2.66 and taken as 266: meter B showed 159 mAh at 15:18:24 and 334 mAh at 16:33:17, a mean of 140 mA, and 0.14 A on the display. Values from the dated bench record"
+T4_run2,0.005,0.007,kWh,1116,1173,383,460,5.11,5.1,5.12,5.12,
+T5_3pct_run1,0.01,0.012,none,1313,1371,570,644,5.1,5.1,5.06,5.08,Both A voltages were corrected by overwriting on the sheet and are read as 5.10 V
+T5_3pct_run2,0.013,0.015,w,1393,1447,674,749,5.09,5.09,5.1,5.1,
+T1_run1,0.016,0.018,w,1472,1527,783,858,5.08,5.09,5.09,5.09,

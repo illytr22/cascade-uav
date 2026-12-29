@@ -1,0 +1,8 @@
+device,date,milestone,ms_after_power_request
+webcam,2026-12-18,power command returned,317.61
+webcam,2026-12-18,device node visible,1600.45
+webcam,2026-12-18,read/write access,1690.73
+webcam,2026-12-18,one-frame capture command finished,1976.19
+receiver,2026-12-18,power command returned,317.56
+receiver,2026-12-18,USB product ID visible,604.25
+receiver,2026-12-18,driver link visible,610.81

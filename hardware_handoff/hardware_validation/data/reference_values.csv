@@ -1,0 +1,15 @@
+quantity,value,source
+gate_1s_ms,0.99,cascade/results/spark_cpu_gate_benchmark.json
+gate_10s_ms,4.29,cascade/results/spark_cpu_gate_benchmark.json
+rf_head_ms,1.56611,hardware_handoff/e4_host_models/e4_latency_100runs_t1.csv
+audio_camera_head_ms,1.74455,hardware_handoff/e4_host_models/e4_latency_100runs_t1.csv
+tri_modal_head_ms,3.42701,hardware_handoff/e4_host_models/e4_latency_100runs_t1.csv
+gate_1s_max_abs_diff,2.384e-07,hardware_handoff/e0_e1_acoustic_gate/gate_metadata.json
+gate_10s_max_abs_diff,3.576e-07,hardware_handoff/e0_e1_acoustic_gate/gate_metadata.json
+rf_head_max_abs_diff,2.98e-07,"Pi 3 benchmark output, 16 Dec 2026"
+audio_camera_head_max_abs_diff,1.12e-06,"Pi 3 benchmark output, 16 Dec 2026"
+tri_modal_head_max_abs_diff,1.15e-06,"Pi 3 benchmark output, 16 Dec 2026"
+gate_10s_threshold,0.21923897,hardware_handoff/e0_e1_acoustic_gate/gate_metadata.json
+gate_10s_smallest_distance_to_threshold,0.007449,hardware_handoff/e0_e1_acoustic_gate/test_vectors_100_10s.npz
+gate_1s_threshold,0.34046638,hardware_handoff/e0_e1_acoustic_gate/test_vectors_100_1s.npz
+gate_1s_smallest_distance_to_threshold,0.00403,hardware_handoff/e0_e1_acoustic_gate/test_vectors_100_1s.npz

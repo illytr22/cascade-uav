@@ -1,0 +1,51 @@
+device,date,phase,nominal_time_s,wall_W_AC,volt_V_DC,current_A_DC,current_meter
+webcam,2026-12-14,before,5,2.8,5.17,0.15,UT658
+webcam,2026-12-14,before,15,2.7,5.2,0.15,UT658
+webcam,2026-12-14,before,25,2.7,5.2,0.16,UT658
+webcam,2026-12-14,active,5,2.7,5.19,0.15,UT658
+webcam,2026-12-14,active,15,2.9,5.19,0.16,UT658
+webcam,2026-12-14,active,25,2.8,5.2,0.16,UT658
+webcam,2026-12-14,active,35,2.9,5.2,0.15,UT658
+webcam,2026-12-14,active,45,2.8,5.2,0.16,UT658
+webcam,2026-12-14,active,55,2.9,5.19,0.15,UT658
+webcam,2026-12-14,after,5,2.7,5.2,0.15,UT658
+webcam,2026-12-14,after,15,2.7,5.2,0.16,UT658
+webcam,2026-12-14,after,25,2.6,5.2,0.15,UT658
+receiver,2026-12-14,before,5,2.5,5.2,0.12,UT658
+receiver,2026-12-14,before,15,2.6,5.21,0.12,UT658
+receiver,2026-12-14,before,25,2.5,5.2,0.12,UT658
+receiver,2026-12-14,active,5,3.6,5.15,0.26,UT658
+receiver,2026-12-14,active,15,3.7,5.15,0.26,UT658
+receiver,2026-12-14,active,25,3.6,5.15,0.26,UT658
+receiver,2026-12-14,active,35,3.7,5.15,0.26,UT658
+receiver,2026-12-14,active,45,3.8,5.16,0.26,UT658
+receiver,2026-12-14,active,55,3.6,5.14,0.26,UT658
+receiver,2026-12-14,after,5,2.0,5.24,0.05,UT658
+receiver,2026-12-14,after,15,2.1,5.23,0.05,UT658
+receiver,2026-12-14,after,25,2.0,5.24,0.05,UT658
+webcam,2026-12-18,before,0,,5.18,0.15,UT658
+webcam,2026-12-18,active,5,,5.18,0.16,UT658
+webcam,2026-12-18,active,15,,5.19,0.16,UT658
+webcam,2026-12-18,active,25,,5.18,0.17,UT658
+webcam,2026-12-18,after,10,,5.18,0.15,UT658
+microphone_sound_card,2026-12-14,before,5,1.8,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,before,15,1.9,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,before,25,1.8,5.24,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,5,2.0,5.24,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,15,1.9,5.24,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,25,1.9,5.25,0.02,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,35,1.8,5.24,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,45,2.0,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,active,55,1.9,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,after,5,1.8,5.24,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,after,15,1.7,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-14,after,25,1.8,5.25,0.0,"UT658, current below its useful range; use the 18 December values"
+microphone_sound_card,2026-12-18,before,,,5.29,0.0252,UT60EU in series; voltage read separately
+microphone_sound_card,2026-12-18,active,,,5.293,0.0283,UT60EU in series; voltage read separately
+microphone_sound_card,2026-12-18,after,,,5.294,0.0288,UT60EU in series; voltage read separately
+all_three_meter_A,2026-12-18,active,10,5.6,5.04,0.35,UT658
+all_three_meter_B,2026-12-18,active,10,5.6,4.99,0.15,UT658
+all_three_meter_A,2026-12-18,active,30,5.6,5.04,0.35,UT658
+all_three_meter_B,2026-12-18,active,30,5.6,4.9,0.16,UT658
+all_three_meter_A,2026-12-18,active,50,5.7,5.04,0.35,UT658
+all_three_meter_B,2026-12-18,active,50,5.7,5.07,0.14,UT658

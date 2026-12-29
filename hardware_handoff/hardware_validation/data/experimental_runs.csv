@@ -1,0 +1,39 @@
+experiment,title,run,date,used_in_paper,paper_tests,data_file,key_in_data_file
+1,Power of the Raspberry Pi 3 alone,1,2026-12-14,yes,E5,host_idle_power.csv,idle_1
+1,Power of the Raspberry Pi 3 alone,2,2026-12-14,yes,E5,host_idle_power.csv,idle_2
+1,Power of the Raspberry Pi 3 alone,3,2026-12-14,yes,E5,host_idle_power.csv,idle_3
+1,Power of the Raspberry Pi 3 alone,4,2026-12-14,yes,E5,host_idle_power.csv,idle_4
+2,Power of the webcam,1,2026-12-14,yes,"E3, E5",device_power_readings.csv,webcam
+2,Power of the webcam,2,2026-12-18,yes,"E3, E5",device_power_readings.csv,webcam
+3,Power of the microphone with sound card,1,2026-12-14,yes,"E3, E5",device_power_readings.csv,microphone_sound_card
+3,Power of the microphone with sound card,2,2026-12-18,yes,"E3, E5",device_power_readings.csv,microphone_sound_card
+4,Power of the receiver,1,2026-12-14,yes,"E3, E5",device_power_readings.csv,receiver
+5,Power with all three devices acquiring for 60 s,1,2026-12-18,yes,E5,device_power_readings.csv,"all_three_meter_A, all_three_meter_B"
+6,Check of the USB meters against a multimeter,1,2026-12-18,yes,E3,meter_checks.csv,reference loads
+7,Restart of the webcam supply,1,2026-12-18,yes,E2,readiness.csv,webcam
+8,Restart of the receiver supply,1,2026-12-18,yes,E2,readiness.csv,receiver
+9,"Inference time of the gate, 1 s window (100 timed runs)",1,2026-12-18,yes,"E0, E1",inference_times.csv,gate_1s
+10,"Inference time of the gate, 10 s window (100 timed runs)",1,2026-12-18,yes,"E0, E1",inference_times.csv,gate_10s
+11,Inference time of the RF head (100 timed runs),1,2026-12-16,yes,"E0, E4",inference_times.csv,rf_head
+12,Inference time of the audio-camera head (100 timed runs),1,2026-12-16,yes,"E0, E4",inference_times.csv,audio_camera_head
+13,Inference time of the tri-modal head (100 timed runs),1,2026-12-16,yes,"E0, E4",inference_times.csv,tri_modal_head
+14,"Schedule replay T1, 30 min",1,2026-12-21,yes,"E2, E6",replay_windows.csv,T1_run1
+15,"Schedule replay T4, 30 min",1,2026-12-18,yes,"E2, E6",replay_windows.csv,T4_run1
+15,"Schedule replay T4, 30 min",2,2026-12-21,yes,"E2, E6",replay_windows.csv,T4_run2
+16,"Schedule replay T5-Conflict (3%), 30 min",1,2026-12-21,yes,"E2, E6",replay_windows.csv,T5_3pct_run1
+16,"Schedule replay T5-Conflict (3%), 30 min",2,2026-12-21,yes,"E2, E6",replay_windows.csv,T5_3pct_run2
+17,"Image processing load, continuous, about 120 s",1,2026-12-16,no,,background_power_readings.csv,"image_load, continuous, run 1"
+17,"Image processing load, continuous, about 120 s",2,2026-12-16,no,,background_power_readings.csv,"image_load, continuous, run 2"
+17,"Image processing load, continuous, about 120 s",3,2026-12-16,no,,background_power_readings.csv,"image_load, continuous, run 3"
+18,"Image processing load with 20 s pauses, about 120 s",1,2026-12-16,no,,background_power_readings.csv,"image_load, with pauses, run 1"
+18,"Image processing load with 20 s pauses, about 120 s",2,2026-12-16,no,,background_power_readings.csv,"image_load, with pauses, run 2"
+18,"Image processing load with 20 s pauses, about 120 s",3,2026-12-16,no,,background_power_readings.csv,"image_load, with pauses, run 3"
+19,"Receiver load, continuous, about 130 s",1,2026-12-16,no,,background_power_readings.csv,"receiver_load, continuous, run 1"
+19,"Receiver load, continuous, about 130 s",2,2026-12-16,no,,background_power_readings.csv,"receiver_load, continuous, run 2"
+19,"Receiver load, continuous, about 130 s",3,2026-12-16,no,,background_power_readings.csv,"receiver_load, continuous, run 3"
+20,"Receiver load with 20 s pauses, about 120 s",1,2026-12-16,no,,background_power_readings.csv,"receiver_load, with pauses, run 1"
+20,"Receiver load with 20 s pauses, about 120 s",2,2026-12-16,no,,background_power_readings.csv,"receiver_load, with pauses, run 2"
+20,"Receiver load with 20 s pauses, about 120 s",3,2026-12-16,no,,background_power_readings.csv,"receiver_load, with pauses, run 3"
+21,"Processing of recorded audio, about 60 s",1,2026-12-14,no,,background_power_readings.csv,"recorded_audio, run 1"
+21,"Processing of recorded audio, about 60 s",2,2026-12-14,no,,background_power_readings.csv,"recorded_audio, run 2"
+21,"Processing of recorded audio, about 60 s",3,2026-12-14,no,,background_power_readings.csv,"recorded_audio, run 3"

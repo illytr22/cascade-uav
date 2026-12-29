@@ -1,0 +1,8 @@
+paper_id,what_section_VIII_reports,bench_ids,files
+E0,Agreement with reference decisions and scores,"B01, B02, E4",inference_times.csv; reference_values.csv
+E1,Gate time on the Pi 3,"B01, B02",inference_times.csv
+E2,Time until a device is ready,"A03, A04",readiness.csv
+E3,Idle and active device power,"Task 21A, Task 21C, A02, A03, C01",device_power_readings.csv
+E4,"Time of the RF, audio-camera and tri-modal heads",E4 run of 16 Dec,inference_times.csv
+E5,Host power without devices,"Task 19, Task 24",host_idle_power.csv
+E6,"Replay of the T1, T5-Conflict and T4 schedules","C02 (T1), C03 (T4), C04 (T5-Conflict)",replay_windows.csv; replay_counters.csv; replay_incomplete_attempts.csv
